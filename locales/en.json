@@ -1,4 +1,35 @@
 {
-  "useKill": "Use Kill",
-  "helpCenter": "Help Center"
+  "nav": {
+    "home": "Home",
+    "users": "Users",
+    "components": "Components",
+    "mine": "Profile",
+    "login": "Sign in"
+  },
+  "common": {
+    "search": "Search",
+    "reset": "Reset",
+    "create": "Create",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "save": "Save",
+    "actions": "Actions",
+    "status": "Status",
+    "all": "All",
+    "loading": "Loading",
+    "success": "Success"
+  },
+  "login": {
+    "title": "Sign in",
+    "subtitle": "Use the demo account to try the full flow",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign in",
+    "tip": "Demo account: admin / 123456"
+  },
+  "home": {
+    "welcome": "Welcome to Nuxt3 Template"
+  }
 }

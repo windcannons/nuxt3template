@@ -1,138 +1,312 @@
-# nuxt3项目模板
+# Nuxt3 Template
 
-## 项目结构
+基于 **Nuxt 3 + TypeScript + UnoCSS + Element Plus + Pinia + @nuxtjs/i18n** 的开箱即用初始化模板。
+内置请求层、鉴权、分页列表、CRUD 示例、Mock 接口、暗色主题、SEO 与工程化配置，可直接作为新项目起点。
 
-```
-│  .editorconfig               # 编辑器配置文件，统一项目代码风格
-│  .env                        # 环境变量文件，用于配置项目环境参数
-│  .gitignore                  # Git 忽略配置文件，指定不需要提交的文件或目录
-│  app.vue                     # 应用的根组件，整个应用的入口文件
-│  nuxt.config.js              # Nuxt 配置文件，用于路由、插件和模块配置等
-│  package-lock.json           # 锁定文件，确保所有依赖在团队间的一致性
-│  package.json                # 项目配置文件，包括依赖、脚本和项目描述信息
-│  pnpm-lock.yaml              # 使用 pnpm 管理依赖时生成的锁定文件
-│  README.md                   # 项目说明文档，描述项目的基本信息和使用方法
-│  tsconfig.json               # TypeScript 配置文件，设置编译选项
+## 技术栈
 
-├─.idea                        # IDE（如 WebStorm）的项目配置文件夹
-│      .gitignore              # IDEA 配置中的 Git 忽略文件
-│      modules.xml             # IDEA 配置的模块文件
-│      nuxt3template.iml       # IDEA 模板项目文件
-│      workspace.xml           # IDEA 项目工作区配置
+| 分类 | 选型 |
+| --- | --- |
+| 框架 | Nuxt 3（SSR / Nitro） |
+| 语言 | TypeScript |
+| 样式 | UnoCSS + Less（仅全局基础样式） |
+| 组件库 | Element Plus 2.8 |
+| 状态 | Pinia（`@pinia/nuxt`） |
+| 国际化 | `@nuxtjs/i18n` + vue-i18n |
+| 图表 / 轮播 | ECharts + vue-echarts / Swiper 11 |
+| 工具 | VueUse、AOS、mitt |
+| 质量 | ESLint + Prettier + Vitest + GitHub Actions |
 
-├─.nuxt                        # Nuxt 生成的文件夹，包含项目的运行时文件
-│  │  app.config.mjs           # Nuxt 应用的配置文件
-│  │  components.d.ts          # 自动生成的组件声明文件
-│  │  imports.d.ts             # 自动导入的类型定义文件
-│  │  nitro.json               # Nuxt Nitro 配置文件
-│  │  nuxt.d.ts                # Nuxt 类型声明文件
-│  │  tsconfig.json            # .nuxt 下的 TypeScript 配置文件
-│  │  tsconfig.server.json     # 服务端 TypeScript 配置文件
-│  ├─dev
-│  │      index.mjs            # 开发服务器的入口文件
-│  │      index.mjs.map        # index.mjs 的 Source Map 文件
-│  ├─dist
-│  │  └─server
-│  │          client.manifest.json # 客户端清单文件
-│  │          client.manifest.mjs  # 客户端清单文件的 mjs 格式
-│  │          server.mjs           # 服务端入口文件
-│  ├─manifest
-│  │  │  latest.json          # 最新构建的 manifest 文件
-│  │  └─meta
-│  │          dev.json        # 开发模式下的元信息文件
-│  ├─schema
-│  │      nuxt.schema.d.ts    # Nuxt 配置 schema 的 TypeScript 定义
-│  │      nuxt.schema.json    # Nuxt 配置的 JSON Schema 文件
-│  └─types
-│          app-defaults.d.ts  # 默认应用配置类型定义
-│          app.config.d.ts    # 应用配置类型定义文件
-│          build.d.ts         # 构建配置的类型定义
-│          imports.d.ts       # 导入的类型定义文件
-│          layouts.d.ts       # 布局类型定义文件
-│          middleware.d.ts    # 中间件类型定义文件
-│          nitro-config.d.ts  # Nitro 配置的类型定义
-│          nitro-imports.d.ts # Nitro 的导入类型定义
-│          nitro-nuxt.d.ts    # Nuxt 和 Nitro 集成的类型定义
-│          nitro-routes.d.ts  # Nitro 路由的类型定义
-│          nitro.d.ts         # Nitro 类型定义文件
-│          plugins.d.ts       # 插件类型定义文件
-│          schema.d.ts        # Nuxt 配置的 schema 类型定义
-│          typed-router.d.ts  # 路由类型定义文件
-│          vue-shim.d.ts      # Vue 的 shim 文件类型定义
+## 环境要求
 
-├─api                          # API 文件夹，定义前后端交互的 API 函数
-│  │  request.js                  # HTTP 请求配置，定义基于 Fetch 的请求方法
-│  └─list
-│          getNewsList.js      # 数据获取的 API 函数，例：获取新闻列表
+- Node.js >= 18.17（推荐 20 LTS）
+- 包管理器：**pnpm**（仓库使用 `pnpm-lock.yaml`，请勿混用 npm）
 
-├─app
-│      router.options.ts       # 路由选项配置文件
+## 快速开始
 
-├─assets                       # 资源文件夹，存放样式、字体等静态资源
-│  │  swiper.css               # Swiper 轮播图样式文件
-│  ├─css
-│  │      index.less           # 全局样式文件
-│  └─font                      # 字体文件夹，存放项目所需字体
-
-├─components                   # 组件文件夹，存放可复用的 Vue 组件
-│      Header.vue              # 页头组件，包含导航和品牌标识
-│      myEcharts.vue           # Echarts 图表组件
-│      myLanguage.vue          # 语言切换组件
-│      mySwiper.vue            # Swiper 轮播图组件
-
-├─locales                      # 国际化文件夹，包含多语言 JSON 文件
-│      en.json                 # 英文语言包
-│      zh.json                 # 中文语言包
-
-├─pages                        # 页面文件夹，包含路由页面组件
-│      index.vue               # 首页组件，作为默认页面
-│      mine.vue                # 用户个人页面组件
-
-├─plugins                      # 插件文件夹，存放自定义 Nuxt 插件
-│      aos.client.js           # AOS 动画插件配置
-│      chart.js                # Chart.js 图表插件
-│      element-plus.client.ts  # Element Plus UI 库插件配置
-│      i18n.js                 # 国际化插件配置文件
-│      mitt.js                 # mitt 事件总线配置文件
-│      pinia.js                # Pinia 状态管理插件
-
-├─public                       # 公共文件夹，存放可直接通过 URL 访问的静态资源
-
-├─server                       # 服务器相关文件夹，用于存放与后端交互的逻辑
-│      tsconfig.json           # 服务端的 TypeScript 配置文件
-
-├─static                       # 静态文件夹，存放无需处理的静态资源
-
-├─store                        # 状态管理文件夹，存放 Vuex 或 Pinia 状态管理逻辑
-│      example.js              # 示例状态管理文件
-
-└─utils                        # 工具函数文件夹，包含通用功能函数
-        env.ts                 # 环境变量相关工具函数
-        token.ts               # 令牌相关工具函数，处理身份验证
-
+```bash
+pnpm install
+cp .env.example .env   # Windows: copy .env.example .env
+pnpm dev               # 默认 http://localhost:8090
 ```
 
-​        
+生产构建与预览：
 
-
-
-## 配置swiper
-
-https://www.swiper.com.cn/
-
-## 配置pinia并持久化
-
-## 配置echarts
-
-## 配置国际化
-
-## 配置mitt事件总线
-
-## 引入element plus
-
-- 图标需要单独引入
-
-```
-import { Lock, User, Key } from '@element-plus/icons-vue'
+```bash
+pnpm build
+pnpm preview           # 或 pnpm start
 ```
 
+纯静态部署：
+
+```bash
+pnpm generate
+```
+
+> 注意：`generate` 会把页面预渲染为静态文件，`server/api` 的 Mock 接口不会随静态产物部署。
+> 若使用纯静态部署，请将 `runtimeConfig.public.apiBase` 指向真实后端，并在需要预渲染的页面中改用
+> `routeRules.prerender` 或在 `nuxt.config.ts` 中配置 `nitro.prerender.routes`。
+
+## 环境变量
+
+| 变量 | 说明 | 默认值 |
+| --- | --- | --- |
+| `NUXT_PUBLIC_API_BASE` | 接口基础地址，留空表示同源（走 Nitro Mock 接口） | 空 |
+| `NUXT_PUBLIC_APP_NAME` | 应用名称，用于页面标题 | `Nuxt3 Template` |
+
+变量通过 `nuxt.config.ts` 的 `runtimeConfig` 读取，代码中统一使用：
+
+```ts
+const config = useRuntimeConfig()
+config.public.apiBase
+```
+
+## 目录结构
+
+```
+.
+├── api/                    # 接口层
+│   ├── request.ts          # 统一请求封装（解包/鉴权/去重/401）
+│   └── modules/            # 按业务拆分的接口（auth/user/stats）
+├── app/                    # Nuxt app 配置（router.options.ts）
+├── assets/css/             # 全局基础样式
+├── components/
+│   ├── Header.vue          # 顶部导航
+│   └── app/                # 基础组件库（AppButton/AppTable/AppModal/...）
+├── composables/            # 组合式函数（自动导入）
+│   ├── useRequest.ts
+│   ├── usePaginatedList.ts
+│   ├── useTable.ts
+│   ├── useAuth.ts
+│   ├── usePermission.ts
+│   ├── useTheme.ts
+│   └── useSeo.ts
+├── layouts/                # default / admin / auth
+├── locales/                # zh.json / en.json
+├── middleware/
+│   └── auth.global.ts      # 全局路由守卫
+├── pages/
+│   ├── index.vue           # 数据看板（首页）
+│   ├── login.vue           # 登录页
+│   ├── users/index.vue     # 用户 CRUD 示例
+│   ├── users/[id].vue      # 用户详情
+│   ├── components.vue      # 基础组件演示
+│   └── mine.vue            # 个人中心
+├── plugins/                # aos / chart / element-plus / mitt / persist
+├── server/
+│   ├── api/                # Nitro Mock 接口
+│   ├── routes/             # robots.txt / sitemap.xml
+│   └── utils/              # 响应封装、内存数据、鉴权工具
+├── stores/                 # Pinia（user / app）
+├── tests/                  # Vitest 单元测试
+├── utils/                  # format / storage / validate（自动导入）
+├── error.vue               # 全局错误页（404/500）
+└── nuxt.config.ts
+```
+
+## 页面与路由
+
+| 路由 | 布局 | 说明 |
+| --- | --- | --- |
+| `/` | default | 首页看板：统计卡片、ECharts 趋势/饼图、Swiper 轮播 |
+| `/login` | auth | 登录页，演示账号 `admin / 123456` |
+| `/users` | admin | 用户 CRUD：查询、分页、新增、编辑、删除（需登录） |
+| `/users/:id` | admin | 用户详情（需登录） |
+| `/components` | default | 基础组件演示 |
+| `/mine` | default | 个人中心：主题、语言、持久化示例 |
+
+路由为 `pages/` 约定式自动生成。
+`app/router.options.ts` 仅自定义了 `scrollBehavior`，**不要**在其中覆盖 `routes`，否则所有自动路由都会失效。
+
+## 请求层
+
+`api/request.ts` 提供 `http.get/post/put/delete`，统一处理：
+
+- `baseURL` 读取 `runtimeConfig.public.apiBase`
+- 服务端透传 Cookie，客户端自动注入 `Authorization: Bearer <token>`
+- 统一解包 `{ code, message, data }`，`code !== 200` 抛出 `ApiError`
+- 401 自动清除 token 并跳转 `/login`
+- GET 请求默认去重（相同 method + url + query 复用进行中的 Promise）
+
+示例：
+
+```ts
+import { http } from '~/api/request'
+
+interface User { id: number; nickname: string }
+
+const user = await http.get<User>('/api/users/1')
+await http.post('/api/users', { nickname: '张三' })
+```
+
+接口按业务拆分到 `api/modules/*.ts`，页面只引入模块函数，不直接写 URL。
+
+## 常用 Composables
+
+### useRequest
+
+通用异步请求状态管理：
+
+```ts
+const { data, loading, error, run, refresh } = useRequest(() => getDashboardStats())
+await run()
+```
+
+### usePaginatedList / useTable
+
+分页列表与表格 CRUD 通用逻辑：
+
+```ts
+const { list, total, page, pageSize, loading, load, onPageChange, onSizeChange } =
+  usePaginatedList((query) => getUserList(query as any), {
+    immediate: true,
+    params: () => ({ keyword: keyword.value })
+  })
+
+const table = useTable(getUserList, { immediate: true })
+table.openCreate()
+table.openEdit(row)
+table.closeDialog()
+```
+
+### useAuth / usePermission
+
+```ts
+const { isLoggedIn, user, roles, login, logout, fetchUser, hasRole } = useAuth()
+const { hasPermission } = usePermission()
+
+await login({ username: 'admin', password: '123456' })
+hasPermission('user:edit')
+```
+
+- token 存于 Cookie（SSR 可读，供路由守卫使用）
+- 用户资料存于 Pinia `stores/user.ts`
+
+### useTheme / useSeo
+
+```ts
+const { isDark, toggle, setMode } = useTheme()
+useSeo({ title: '用户管理', description: '...' })
+```
+
+- 主题基于 `html.dark`，同时联动 Element Plus 暗色变量
+- 主题持久化到 Cookie，首屏 SSR 不闪烁
+
+## 基础组件
+
+位于 `components/app/`，已由 Nuxt 自动导入：
+
+| 组件 | 说明 |
+| --- | --- |
+| `AppButton` | 按钮，支持 variant / size / loading / block |
+| `AppModal` | 基于 el-dialog 的弹窗 |
+| `AppTable` | 基于 el-table 的表格，支持列配置与自定义插槽 |
+| `AppPagination` | 分页器 |
+| `AppSearchBar` | 查询表单容器（查询 / 重置） |
+| `AppEmpty` / `AppLoading` | 空状态 / 加载态 |
+| `AppChart` | ECharts 封装（自适应、按需注册图表） |
+| `AppSwiper` | Swiper 轮播封装 |
+| `AppImage` | 图片组件，加载失败自动兜底头像 |
+| `AppThemeToggle` / `AppLangSwitch` | 主题 / 语言切换 |
+
+## 状态与持久化
+
+- `stores/user.ts`：用户资料（不持久化，避免 SSR 水合不一致）
+- `stores/app.ts`：侧边栏、最近搜索等 UI 状态
+- `plugins/persist.client.ts`：在 `app:mounted` 后水合 / 订阅 `app` store 并写入 localStorage
+
+如需持久化其他 store，可扩展该插件或在对应 store 中接入自己的持久化方案。
+
+## 国际化
+
+- 语言包：`locales/zh.json`、`locales/en.json`
+- 配置：`nuxt.config.ts` 的 `i18n` 字段（`strategy: 'no_prefix'`）
+- 使用：
+
+```vue
+<script setup lang="ts">
+const { t, locale } = useI18n()
+</script>
+
+<template>{{ t('nav.home') }}</template>
+```
+
+## 鉴权与路由守卫
+
+- 需要登录的页面声明：
+
+```ts
+definePageMeta({ requiresAuth: true, layout: 'admin' })
+```
+
+- `middleware/auth.global.ts` 会检查 Cookie 中的 `token`，未登录跳转 `/login?redirect=...`
+- 已登录访问 `/login` 自动跳回首页
+
+## Mock 接口
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| POST | `/api/auth/login` | 登录，返回 token 与用户信息 |
+| GET | `/api/auth/me` | 获取当前用户 |
+| POST | `/api/auth/logout` | 退出登录 |
+| GET | `/api/users` | 用户列表（分页 / 关键词 / 状态） |
+| POST | `/api/users` | 新增用户 |
+| GET | `/api/users/:id` | 用户详情 |
+| PUT | `/api/users/:id` | 更新用户 |
+| DELETE | `/api/users/:id` | 删除用户 |
+| GET | `/api/stats` | 看板统计 |
+
+数据为内存存储，服务重启后重置，仅用于模板演示。
+返回结构统一为 `{ code, message, data }`。
+
+## 工程化
+
+```bash
+pnpm lint        # ESLint（.eslintrc.cjs）
+pnpm lint:fix
+pnpm format      # Prettier
+pnpm typecheck   # nuxt typecheck（vue-tsc）
+pnpm test        # Vitest 单元测试
+pnpm build       # 生产构建
+```
+
+- CI：`.github/workflows/ci.yml`（install → lint → typecheck → test → build）
+- SEO：`useSeo()` + `server/routes/robots.txt.ts` + `server/routes/sitemap.xml.ts`
+- 应为 `public/` 放 `favicon.ico` 等静态资源（当前引用 `/favicon.ico`，可自行替换）
+
+## 部署
+
+### Node 服务（推荐）
+
+```bash
+pnpm build
+node .output/server/index.mjs
+# 或 pnpm preview
+```
+
+可通过 `PORT`、`HOST` 环境变量指定监听地址。
+
+### 静态托管
+
+```bash
+pnpm generate
+```
+
+产物位于 `.output/public`。纯静态模式没有 Nitro 接口，请配置真实后端地址。
+
+## 从模板初始化新项目清单
+
+1. 修改 `package.json` 的 `name`
+2. 修改 `nuxt.config.ts` 的 `app.head.title` / `runtimeConfig.public.appName`
+3. 替换 `public/favicon.ico` 与品牌文案（`Header.vue`、`layouts/auth.vue`）
+4. 配置 `.env` 中的 `NUXT_PUBLIC_API_BASE`，删除或保留 `server/api` Mock 接口
+5. 按业务在 `api/modules/`、`stores/`、`pages/` 下新增模块
+6. 在 `usePermission` 中接入真实权限码，在服务端校验登录态
+7. 更新 `server/routes/sitemap.xml.ts` 的路由列表
+8. 执行 `pnpm lint && pnpm typecheck && pnpm test && pnpm build`
+
+## 已知说明
+
+- Nuxt 3.11 使用的 Vue 为 3.4.x，部分依赖（`@nuxtjs/i18n`、`@pinia/nuxt`）会提示 Vue 3.5 的 peer 警告，不影响构建与运行。
+- 依赖版本已通过 `pnpm.overrides` 对齐 `vue-i18n` 与 `@intlify/*`，避免构建时导出缺失。
+- 开发服务器端口在 `nuxt.config.ts` 的 `devServer.port` 中配置（默认 8090）。

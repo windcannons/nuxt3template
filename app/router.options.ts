@@ -1,16 +1,10 @@
-const reRouter = [
-  {
-    path: '/',
-    name: 'index',
-    component: () => import('../pages/index.vue')
-  },
-  {
-    path: '/:catchAll(.*)', // 匹配所有路径
-    redirect: '/' // 重定向到首页
+import type { RouterConfig } from '@nuxt/schema'
+
+// 注意：不要在这里覆盖 routes，否则基于 pages/ 的自动路由会全部失效
+export default <RouterConfig>{
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) return savedPosition
+    if (to.hash) return { el: to.hash, behavior: 'smooth' }
+    return { top: 0 }
   }
-]
-export default {
-  routes:(_routes: any)=>[
-    ...reRouter
-  ]
 }

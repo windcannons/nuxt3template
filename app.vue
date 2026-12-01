@@ -1,40 +1,20 @@
 <template>
-  <div class="max-w-screen overflow-hidden">
+  <div class="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100">
+    <NuxtLoadingIndicator color="#16a34a" :height="2" />
     <NuxtLayout>
-      <Header></Header>
       <NuxtPage />
     </NuxtLayout>
   </div>
 </template>
 
 <script setup lang="ts">
-import {
-  onMounted,
-  watch
-} from "vue";
-import { useNuxtApp } from "#app";
-import {
-  useRoute
-} from "vue-router";
+const { initTheme, isDark } = useTheme()
 
-const { $aos } = useNuxtApp();
-onMounted(() => {
-  $aos().init({
-    duration: 1000, // 动画持续时间
-    easing: 'ease-in-out', // 动画缓动函数
-    offset: 120, // 触发动画的滚动偏移量
-    once: true, // 动画只触发一次
-  });
-});
+initTheme()
 
-const route = useRoute();
-// 监听路由参数变化
-watch(
-  () => route,()=>{
-    window.scrollTo(0, 0)
-  },{
-    deep:true
+useHead(() => ({
+  htmlAttrs: {
+    class: isDark.value ? 'dark' : undefined
   }
-);
-
+}))
 </script>

@@ -1,105 +1,52 @@
 <template>
   <header
-    class="header">
-    <nav
-      class="navbar">
-      <ul
-        class="nav-list">
-        <li
-          class="nav-item">
+    class="sticky top-0 z-30 border-b border-solid border-gray-200 bg-white/90 backdrop-blur dark:border-gray-700 dark:bg-gray-900/90"
+  >
+    <div class="app-container flex h-16 items-center justify-between">
+      <div class="flex items-center gap-6">
+        <NuxtLink to="/" class="flex items-center gap-2 text-lg font-bold">
+          <span class="flex-center h-8 w-8 rounded-lg bg-primary text-white">N</span>
+          <span class="hidden sm:inline">Nuxt3 Template</span>
+        </NuxtLink>
+        <nav class="flex items-center gap-1 text-sm">
           <NuxtLink
-            to="/"
-            class="nav-link"
-            exact-active-class="active-link"
+            v-for="item in navs"
+            :key="item.to"
+            :to="item.to"
+            class="rounded-lg px-3 py-2 text-gray-600 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+            active-class="text-primary font-semibold"
           >
-            首页
+            {{ t(item.label) }}
           </NuxtLink>
-        </li>
-        <li
-          class="nav-item">
-          <NuxtLink
-            to="/mine"
-            class="nav-link"
-            exact-active-class="active-link"
-          >
-            个人中心
-          </NuxtLink>
-        </li>
-      </ul>
-    </nav>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <AppLangSwitch />
+        <AppThemeToggle />
+        <NuxtLink
+          v-if="isLoggedIn"
+          to="/mine"
+          class="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-800"
+        >
+          <AppImage :src="user?.avatar" size="28px" />
+          <span class="hidden text-sm sm:inline">{{ user?.nickname }}</span>
+        </NuxtLink>
+        <AppButton v-else size="sm" @click="navigateTo('/login')">
+          {{ t('nav.login') }}
+        </AppButton>
+      </div>
+    </div>
   </header>
 </template>
 
-<script
-  setup>
+<script setup lang="ts">
+const { t } = useI18n()
+const { isLoggedIn, user } = useAuth()
 
-import {
-  onBeforeUnmount,
-  onMounted
-} from "vue";
-import { useNuxtApp } from '#app'; // 导入 useNuxtApp
-
-//接收全局事件总线
-const { $emitter } = useNuxtApp(); // 获取 emitter 实例
-onMounted(() => {
-  console.log('onMounted-->')
-  $emitter.on('myEvent', (data)=>{
-    console.log(data)
-  }); // 监听事件
-})
-onBeforeUnmount(() => {
-  $emitter.off('myEvent'); // 清理监听
-})
-
+const navs = [
+  { to: '/', label: 'nav.home' },
+  { to: '/users', label: 'nav.users' },
+  { to: '/components', label: 'nav.components' }
+]
 </script>
-
-<style
-  scoped>
-.header {
-  background-color: #2c3e50; /* 深色背景 */
-  padding: 15px 30px; /* 更大的内边距 */
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); /* 阴影效果 */
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: #fff;
-  position: sticky;
-  top: 0;
-  z-index: 2;
-}
-
-.navbar {
-  display: flex;
-}
-
-.nav-list {
-  display: flex;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.nav-item {
-  margin-right: 30px; /* 更大的间距 */
-}
-
-.nav-link {
-  color: #ecf0f1; /* 更柔和的文本颜色 */
-  text-decoration: none;
-  font-weight: 600; /* 加粗文本 */
-  padding: 10px 15px; /* 添加内边距 */
-  border-radius: 5px; /* 圆角效果 */
-  transition: background-color 0.3s, color 0.3s; /* 添加过渡效果 */
-}
-
-.nav-link:hover {
-  background-color: #34495e; /* 悬停时改变背景色 */
-  color: #ffffff; /* 悬停时改变文字颜色 */
-}
-
-/* 高亮当前选中的链接 */
-.active-link {
-  background-color: #34495e; /* 当前选中项的背景色 */
-  color: #ffffff; /* 当前选中项的文本颜色 */
-}
-</style>

@@ -1,10 +1,18 @@
-import AOS from "aos";
-import { defineNuxtPlugin } from "#app";
+import AOS from 'aos'
 
-export default defineNuxtPlugin(() => {
+export default defineNuxtPlugin((nuxtApp) => {
+  nuxtApp.hook('app:mounted', () => {
+    AOS.init({
+      duration: 700,
+      easing: 'ease-in-out',
+      offset: 80,
+      once: true
+    })
+  })
+
   return {
     provide: {
-      aos: () => AOS,
-    },
-  };
-});
+      aos: () => AOS
+    }
+  }
+})

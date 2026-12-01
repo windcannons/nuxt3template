@@ -1,13 +1,25 @@
-import { use } from 'echarts/core';
-
-// 手动导入ECharts模块以减小包的大小
-import { CanvasRenderer } from 'echarts/renderers';
-import { BarChart } from 'echarts/charts';
-import { GridComponent, TooltipComponent } from 'echarts/components';
+import { use } from 'echarts/core'
+import { CanvasRenderer } from 'echarts/renderers'
+import { BarChart, LineChart, PieChart } from 'echarts/charts'
 import {
-  defineNuxtPlugin
-} from "nuxt/app";
+  GridComponent,
+  TooltipComponent,
+  LegendComponent,
+  TitleComponent
+} from 'echarts/components'
+import { LabelLayout } from 'echarts/features'
 
+// 按需注册，避免全量引入 echarts
 export default defineNuxtPlugin(() => {
-  use([CanvasRenderer, BarChart, GridComponent, TooltipComponent]);
-});
+  use([
+    CanvasRenderer,
+    BarChart,
+    LineChart,
+    PieChart,
+    GridComponent,
+    TooltipComponent,
+    LegendComponent,
+    TitleComponent,
+    LabelLayout
+  ])
+})

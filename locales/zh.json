@@ -1,4 +1,35 @@
 {
-  "useKill": "使用杀戮",
-  "helpCenter": "帮助中心"
+  "nav": {
+    "home": "首页",
+    "users": "用户管理",
+    "components": "组件示例",
+    "mine": "个人中心",
+    "login": "登录"
+  },
+  "common": {
+    "search": "查询",
+    "reset": "重置",
+    "create": "新增",
+    "edit": "编辑",
+    "delete": "删除",
+    "confirm": "确定",
+    "cancel": "取消",
+    "save": "保存",
+    "actions": "操作",
+    "status": "状态",
+    "all": "全部",
+    "loading": "加载中",
+    "success": "操作成功"
+  },
+  "login": {
+    "title": "登录后台",
+    "subtitle": "使用演示账号体验完整登录流程",
+    "username": "用户名",
+    "password": "密码",
+    "submit": "登录",
+    "tip": "演示账号：admin / 123456"
+  },
+  "home": {
+    "welcome": "欢迎使用 Nuxt3 Template"
+  }
 }
