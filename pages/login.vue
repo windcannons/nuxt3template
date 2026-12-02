@@ -3,32 +3,29 @@
     <h1 class="text-2xl font-bold">{{ t('login.title') }}</h1>
     <p class="mt-1 text-sm text-muted">{{ t('login.subtitle') }}</p>
 
-    <el-form
+    <a-form
       ref="formRef"
       :model="form"
       :rules="rules"
       class="mt-6"
-      label-position="top"
+      layout="vertical"
       @keyup.enter="handleSubmit"
     >
-      <el-form-item :label="t('login.username')" prop="username">
-        <el-input v-model="form.username" size="large" placeholder="admin" :prefix-icon="User" />
-      </el-form-item>
-      <el-form-item :label="t('login.password')" prop="password">
-        <el-input
-          v-model="form.password"
-          type="password"
-          size="large"
-          show-password
-          placeholder="123456"
-          :prefix-icon="Lock"
-        />
-      </el-form-item>
-      <el-checkbox v-model="remember" class="mb-4">记住账号</el-checkbox>
+      <a-form-item :label="t('login.username')" name="username">
+        <a-input v-model:value="form.username" size="large" placeholder="admin">
+          <template #prefix><UserOutlined /></template>
+        </a-input>
+      </a-form-item>
+      <a-form-item :label="t('login.password')" name="password">
+        <a-input-password v-model:value="form.password" size="large" placeholder="123456">
+          <template #prefix><LockOutlined /></template>
+        </a-input-password>
+      </a-form-item>
+      <a-checkbox v-model:checked="remember" class="mb-4">记住账号</a-checkbox>
       <AppButton block size="lg" :loading="loading" @click="handleSubmit">
         {{ t('login.submit') }}
       </AppButton>
-    </el-form>
+    </a-form>
 
     <div
       class="mt-4 rounded-lg bg-primary-50 p-3 text-xs text-primary-700 dark:bg-gray-800 dark:text-primary-300"
@@ -43,9 +40,10 @@
 </template>
 
 <script setup lang="ts">
-import { Lock, User } from '@element-plus/icons-vue'
-import { ElMessage } from 'element-plus'
-import type { FormInstance, FormRules } from 'element-plus'
+import UserOutlined from '@ant-design/icons-vue/es/icons/UserOutlined'
+import LockOutlined from '@ant-design/icons-vue/es/icons/LockOutlined'
+import type { FormInstance, Rule } from 'ant-design-vue/es/form'
+import message from 'ant-design-vue/lib/message'
 
 definePageMeta({ layout: 'auth' })
 useSeo({ title: '登录', description: 'Nuxt3 Template 登录页示例' })
@@ -62,7 +60,7 @@ const form = reactive({
   password: '123456'
 })
 
-const rules: FormRules = {
+const rules: Record<string, Rule[]> = {
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   password: [
     { required: true, message: '请输入密码', trigger: 'blur' },
@@ -72,21 +70,24 @@ const rules: FormRules = {
 
 async function handleSubmit() {
   if (!formRef.value) return
-  await formRef.value.validate(async (valid) => {
-    if (!valid) return
-    loading.value = true
-    try {
-      await login({ username: form.username, password: form.password })
-      if (remember.value) storage.set('last-username', form.username)
-      else storage.remove('last-username')
-      ElMessage.success('登录成功')
-      const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/'
-      await navigateTo(redirect)
-    } catch (error: any) {
-      ElMessage.error(error?.message || '登录失败')
-    } finally {
-      loading.value = false
-    }
-  })
+  try {
+    await formRef.value.validate()
+  } catch {
+    return
+  }
+
+  loading.value = true
+  try {
+    await login({ username: form.username, password: form.password })
+    if (remember.value) storage.set('last-username', form.username)
+    else storage.remove('last-username')
+    message.success('登录成功')
+    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/'
+    await navigateTo(redirect)
+  } catch (error: any) {
+    message.error(error?.message || '登录失败')
+  } finally {
+    loading.value = false
+  }
 }
 </script>

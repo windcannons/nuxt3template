@@ -6,7 +6,7 @@
         <p class="text-sm text-muted">CRUD 示例：查询 / 新增 / 编辑 / 删除 / 分页 / 详情</p>
       </div>
       <AppButton @click="handleCreate">
-        <el-icon><Plus /></el-icon>
+        <PlusOutlined />
         新增用户
       </AppButton>
     </div>
@@ -14,20 +14,20 @@
     <AppSearchBar @search="handleSearch" @reset="handleReset">
       <div>
         <label class="mb-1 block text-xs text-muted">关键词</label>
-        <el-input
-          v-model="keyword"
+        <a-input
+          v-model:value="keyword"
           class="w-56"
           placeholder="用户名 / 昵称 / 邮箱"
-          clearable
-          @keyup.enter="handleSearch"
+          allow-clear
+          @press-enter="handleSearch"
         />
       </div>
       <div>
         <label class="mb-1 block text-xs text-muted">状态</label>
-        <el-select v-model="status" class="w-36" placeholder="全部" clearable>
-          <el-option label="启用" value="active" />
-          <el-option label="禁用" value="disabled" />
-        </el-select>
+        <a-select v-model:value="status" class="w-36" placeholder="全部" allow-clear>
+          <a-select-option value="active">启用</a-select-option>
+          <a-select-option value="disabled">禁用</a-select-option>
+        </a-select>
       </div>
     </AppSearchBar>
 
@@ -53,12 +53,12 @@
         @selection-change="onSelectionChange"
       >
         <template #role="{ row }">
-          <el-tag :type="roleTagType(row.role)" effect="light">{{ roleText(row.role) }}</el-tag>
+          <a-tag :color="roleTagColor(row.role)">{{ roleText(row.role) }}</a-tag>
         </template>
         <template #status="{ row }">
-          <el-tag :type="row.status === 'active' ? 'success' : 'info'" effect="light">
+          <a-tag :color="row.status === 'active' ? 'green' : undefined">
             {{ row.status === 'active' ? '启用' : '禁用' }}
-          </el-tag>
+          </a-tag>
         </template>
         <template #createdAt="{ row }">
           {{ formatDateTime(row.createdAt, false) }}
@@ -82,33 +82,39 @@
     </div>
 
     <AppModal v-model="dialogVisible" :title="editing?.id ? '编辑用户' : '新增用户'">
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="昵称" prop="nickname">
-          <el-input v-model="form.nickname" placeholder="请输入昵称" />
-        </el-form-item>
-        <el-form-item label="用户名" prop="username">
-          <el-input v-model="form.username" placeholder="请输入用户名" />
-        </el-form-item>
-        <el-form-item label="邮箱" prop="email">
-          <el-input v-model="form.email" placeholder="name@example.com" />
-        </el-form-item>
-        <el-form-item label="手机号" prop="phone">
-          <el-input v-model="form.phone" placeholder="选填" />
-        </el-form-item>
-        <el-form-item label="角色" prop="role">
-          <el-select v-model="form.role" class="w-full">
-            <el-option label="管理员" value="admin" />
-            <el-option label="编辑" value="editor" />
-            <el-option label="访客" value="viewer" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-radio-group v-model="form.status">
-            <el-radio value="active">启用</el-radio>
-            <el-radio value="disabled">禁用</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-form>
+      <a-form
+        ref="formRef"
+        :model="form"
+        :rules="rules"
+        :label-col="{ span: 5 }"
+        :wrapper-col="{ span: 19 }"
+      >
+        <a-form-item label="昵称" name="nickname">
+          <a-input v-model:value="form.nickname" placeholder="请输入昵称" />
+        </a-form-item>
+        <a-form-item label="用户名" name="username">
+          <a-input v-model:value="form.username" placeholder="请输入用户名" />
+        </a-form-item>
+        <a-form-item label="邮箱" name="email">
+          <a-input v-model:value="form.email" placeholder="name@example.com" />
+        </a-form-item>
+        <a-form-item label="手机号" name="phone">
+          <a-input v-model:value="form.phone" placeholder="选填" />
+        </a-form-item>
+        <a-form-item label="角色" name="role">
+          <a-select v-model:value="form.role" class="w-full">
+            <a-select-option value="admin">管理员</a-select-option>
+            <a-select-option value="editor">编辑</a-select-option>
+            <a-select-option value="viewer">访客</a-select-option>
+          </a-select>
+        </a-form-item>
+        <a-form-item label="状态" name="status">
+          <a-radio-group v-model:value="form.status">
+            <a-radio value="active">启用</a-radio>
+            <a-radio value="disabled">禁用</a-radio>
+          </a-radio-group>
+        </a-form-item>
+      </a-form>
       <template #footer>
         <AppButton variant="default" @click="closeDialog">取消</AppButton>
         <AppButton class="ml-2" :loading="submitting" @click="handleSubmit">保存</AppButton>
@@ -118,9 +124,10 @@
 </template>
 
 <script setup lang="ts">
-import { Plus } from '@element-plus/icons-vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import type { FormInstance, FormRules } from 'element-plus'
+import PlusOutlined from '@ant-design/icons-vue/es/icons/PlusOutlined'
+import type { FormInstance, Rule } from 'ant-design-vue/es/form'
+import message from 'ant-design-vue/lib/message'
+import Modal from 'ant-design-vue/lib/modal'
 import type { UserItem, UserQuery } from '~/api/modules/user'
 import { createUser, deleteUser, getUserList, updateUser } from '~/api/modules/user'
 
@@ -141,6 +148,7 @@ const {
   editing,
   load,
   onPageChange,
+  onSizeChange,
   onSelectionChange,
   openCreate,
   openEdit,
@@ -173,7 +181,7 @@ const form = reactive({
   status: 'active' as 'active' | 'disabled'
 })
 
-const rules: FormRules = {
+const rules: Record<string, Rule[]> = {
   nickname: [{ required: true, message: '请输入昵称', trigger: 'blur' }],
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   email: [
@@ -201,8 +209,8 @@ function roleText(role: string) {
   return ({ admin: '管理员', editor: '编辑', viewer: '访客' } as Record<string, string>)[role] || role
 }
 
-function roleTagType(role: string) {
-  return ({ admin: 'danger', editor: 'warning', viewer: 'info' } as Record<string, any>)[role] || 'info'
+function roleTagColor(role: string) {
+  return ({ admin: 'red', editor: 'orange', viewer: undefined } as Record<string, string | undefined>)[role]
 }
 
 function fillForm(row?: UserItem | null) {
@@ -241,7 +249,7 @@ function useKeyword(value: string) {
 }
 
 function handleSizeChange(value: number) {
-  pageSize.value = value
+  onSizeChange(value)
 }
 
 function handlePageChange(value: number) {
@@ -250,40 +258,49 @@ function handlePageChange(value: number) {
 
 async function handleSubmit() {
   if (!formRef.value) return
-  await formRef.value.validate(async (valid) => {
-    if (!valid) return
-    submitting.value = true
-    try {
-      if (editing.value?.id) {
-        await updateUser(editing.value.id, { ...form })
-        ElMessage.success('更新成功')
-      } else {
-        await createUser({ ...form })
-        ElMessage.success('创建成功')
-      }
-      closeDialog()
-      await load(true)
-    } catch (error: any) {
-      ElMessage.error(error?.message || '保存失败')
-    } finally {
-      submitting.value = false
+  try {
+    await formRef.value.validate()
+  } catch {
+    return
+  }
+
+  submitting.value = true
+  try {
+    if (editing.value?.id) {
+      await updateUser(editing.value.id, { ...form })
+      message.success('更新成功')
+    } else {
+      await createUser({ ...form })
+      message.success('创建成功')
     }
-  })
+    closeDialog()
+    await load(true)
+  } catch (error: any) {
+    message.error(error?.message || '保存失败')
+  } finally {
+    submitting.value = false
+  }
 }
 
 async function handleDelete(row: UserItem) {
   try {
-    await ElMessageBox.confirm(`确定删除用户「${row.nickname}」吗？`, '删除确认', {
-      type: 'warning',
-      confirmButtonText: '删除',
-      cancelButtonText: '取消'
+    await new Promise<void>((resolve, reject) => {
+      Modal.confirm({
+        title: '删除确认',
+        content: `确定删除用户「${row.nickname}」吗？`,
+        okText: '删除',
+        okType: 'danger',
+        cancelText: '取消',
+        onOk: () => resolve(),
+        onCancel: () => reject(new Error('cancel'))
+      })
     })
     await deleteUser(row.id)
-    ElMessage.success('删除成功')
+    message.success('删除成功')
     await load()
   } catch (error: any) {
-    if (error !== 'cancel' && error !== 'close') {
-      ElMessage.error(error?.message || '删除失败')
+    if (error?.message !== 'cancel') {
+      message.error(error?.message || '删除失败')
     }
   }
 }

@@ -1,17 +1,17 @@
 <template>
-  <el-dialog
-    v-model="visible"
+  <a-modal
+    :open="visible"
     :title="title"
     :width="width"
-    append-to-body
-    destroy-on-close
-    align-center
+    centered
+    :destroy-on-close="true"
+    @update:open="(value: boolean) => (visible = value)"
   >
     <slot />
     <template v-if="$slots.footer" #footer>
       <slot name="footer" />
     </template>
-  </el-dialog>
+  </a-modal>
 </template>
 
 <script setup lang="ts">

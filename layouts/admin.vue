@@ -15,7 +15,7 @@
           class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
           exact-active-class="bg-primary-50 text-primary font-semibold dark:bg-gray-700"
         >
-          <el-icon><component :is="item.icon" /></el-icon>
+          <component :is="item.icon" />
           <span>{{ item.label }}</span>
         </NuxtLink>
       </nav>
@@ -33,18 +33,19 @@
         <div class="flex items-center gap-2">
           <AppLangSwitch />
           <AppThemeToggle />
-          <el-dropdown>
+          <a-dropdown>
             <span class="flex cursor-pointer items-center gap-2">
               <AppImage :src="user?.avatar" size="28px" />
               <span class="text-sm">{{ user?.nickname || '未登录' }}</span>
             </span>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item @click="navigateTo('/mine')">个人中心</el-dropdown-item>
-                <el-dropdown-item divided @click="handleLogout">退出登录</el-dropdown-item>
-              </el-dropdown-menu>
+            <template #overlay>
+              <a-menu>
+                <a-menu-item key="mine" @click="navigateTo('/mine')">个人中心</a-menu-item>
+                <a-menu-divider />
+                <a-menu-item key="logout" @click="handleLogout">退出登录</a-menu-item>
+              </a-menu>
             </template>
-          </el-dropdown>
+          </a-dropdown>
         </div>
       </header>
 
@@ -56,15 +57,17 @@
 </template>
 
 <script setup lang="ts">
-import { Document, Grid, User } from '@element-plus/icons-vue'
+import FileTextOutlined from '@ant-design/icons-vue/es/icons/FileTextOutlined'
+import AppstoreOutlined from '@ant-design/icons-vue/es/icons/AppstoreOutlined'
+import UserOutlined from '@ant-design/icons-vue/es/icons/UserOutlined'
 
 const { user, logout } = useAuth()
 const route = useRoute()
 
 const menus = [
-  { to: '/users', label: '用户管理', icon: User },
-  { to: '/components', label: '组件示例', icon: Grid },
-  { to: '/', label: '前台首页', icon: Document }
+  { to: '/users', label: '用户管理', icon: UserOutlined },
+  { to: '/components', label: '组件示例', icon: AppstoreOutlined },
+  { to: '/', label: '前台首页', icon: FileTextOutlined }
 ]
 
 async function handleLogout() {

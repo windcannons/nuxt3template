@@ -1,14 +1,15 @@
 <template>
   <div class="flex justify-end pt-4">
-    <el-pagination
-      v-model:current-page="currentPage"
+    <a-pagination
+      v-model:current="currentPage"
       v-model:page-size="currentSize"
-      background
-      layout="total, sizes, prev, pager, next, jumper"
       :total="total"
-      :page-sizes="pageSizes"
-      @size-change="handleSizeChange"
-      @current-change="(value: number) => emit('change', value)"
+      :page-size-options="pageSizeOptions"
+      :show-total="(total: number) => `共 ${total} 条`"
+      show-size-changer
+      show-quick-jumper
+      @show-size-change="handleSizeChange"
+      @change="(value: number) => emit('change', value)"
     />
   </div>
 </template>
@@ -32,6 +33,8 @@ const emit = defineEmits<{
   (e: 'change', value: number): void
 }>()
 
+const pageSizeOptions = computed(() => props.pageSizes.map((size) => String(size)))
+
 const currentPage = computed({
   get: () => props.page,
   set: (value: number) => emit('update:page', value)
@@ -42,9 +45,8 @@ const currentSize = computed({
   set: (value: number) => emit('update:pageSize', value)
 })
 
-function handleSizeChange(value: number) {
-  emit('update:pageSize', value)
-  emit('update:page', 1)
-  emit('change', 1)
+function handleSizeChange(_current: number, size: number) {
+  currentSize.value = size
+  currentPage.value = 1
 }
 </script>

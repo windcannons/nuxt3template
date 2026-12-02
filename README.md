@@ -1,6 +1,6 @@
 # Nuxt3 Template
 
-基于 **Nuxt 3 + TypeScript + UnoCSS + Element Plus + Pinia + @nuxtjs/i18n** 的开箱即用初始化模板。
+基于 **Nuxt 3 + TypeScript + UnoCSS + Ant Design Vue + Pinia + @nuxtjs/i18n** 的开箱即用初始化模板。
 内置请求层、鉴权、分页列表、CRUD 示例、Mock 接口、暗色主题、SEO 与工程化配置，可直接作为新项目起点。
 
 ## 技术栈
@@ -10,7 +10,7 @@
 | 框架 | Nuxt 3（SSR / Nitro） |
 | 语言 | TypeScript |
 | 样式 | UnoCSS + Less（仅全局基础样式） |
-| 组件库 | Element Plus 2.8 |
+| 组件库 | Ant Design Vue 4（`unplugin-vue-components` 按需引入） |
 | 状态 | Pinia（`@pinia/nuxt`） |
 | 国际化 | `@nuxtjs/i18n` + vue-i18n |
 | 图表 / 轮播 | ECharts + vue-echarts / Swiper 11 |
@@ -92,7 +92,7 @@ config.public.apiBase
 │   ├── users/[id].vue      # 用户详情
 │   ├── components.vue      # 基础组件演示
 │   └── mine.vue            # 个人中心
-├── plugins/                # aos / chart / element-plus / mitt / persist
+├── plugins/                # aos / chart / mitt / persist
 ├── server/
 │   ├── api/                # Nitro Mock 接口
 │   ├── routes/             # robots.txt / sitemap.xml
@@ -189,7 +189,7 @@ const { isDark, toggle, setMode } = useTheme()
 useSeo({ title: '用户管理', description: '...' })
 ```
 
-- 主题基于 `html.dark`，同时联动 Element Plus 暗色变量
+- 主题基于 `html.dark`，同时通过 `ConfigProvider` 联动 Ant Design Vue 暗色算法
 - 主题持久化到 Cookie，首屏 SSR 不闪烁
 
 ## 基础组件
@@ -199,8 +199,8 @@ useSeo({ title: '用户管理', description: '...' })
 | 组件 | 说明 |
 | --- | --- |
 | `AppButton` | 按钮，支持 variant / size / loading / block |
-| `AppModal` | 基于 el-dialog 的弹窗 |
-| `AppTable` | 基于 el-table 的表格，支持列配置与自定义插槽 |
+| `AppModal` | 基于 a-modal 的弹窗 |
+| `AppTable` | 基于 a-table 的表格，支持列配置与自定义插槽 |
 | `AppPagination` | 分页器 |
 | `AppSearchBar` | 查询表单容器（查询 / 重置） |
 | `AppEmpty` / `AppLoading` | 空状态 / 加载态 |

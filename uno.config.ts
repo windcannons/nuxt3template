@@ -2,7 +2,7 @@ import { defineConfig } from 'unocss'
 import presetUno from '@unocss/preset-uno'
 
 export default defineConfig({
-  // 暗色模式基于 html.dark，与 Element Plus 暗色变量保持一致
+  // 暗色模式基于 html.dark，与 Ant Design Vue 暗色主题保持一致
   presets: [presetUno({ dark: 'class' })],
 
   theme: {

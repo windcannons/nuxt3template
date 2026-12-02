@@ -10,7 +10,7 @@
           中后台前端模板
         </h1>
         <p class="mt-4 text-white/80">
-          Nuxt3 · TypeScript · UnoCSS · Element Plus · Pinia · i18n
+          Nuxt3 · TypeScript · UnoCSS · Ant Design Vue · Pinia · i18n
         </p>
       </div>
       <p class="text-sm text-white/70">© {{ year }} Nuxt3 Template</p>

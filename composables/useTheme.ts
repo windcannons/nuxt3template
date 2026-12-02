@@ -1,7 +1,7 @@
 export type ThemeMode = 'light' | 'dark'
 
 /**
- * 主题切换：基于 html.dark，与 Element Plus 暗色变量联动
+ * 主题切换：基于 html.dark，与 Ant Design Vue 暗色主题联动
  */
 export function useTheme() {
   const cookie = useCookie<ThemeMode>('theme', {

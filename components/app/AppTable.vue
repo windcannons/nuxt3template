@@ -1,37 +1,28 @@
 <template>
-  <el-table
-    v-loading="loading"
-    :data="data"
-    stripe
-    border
+  <a-table
+    :data-source="data"
+    :columns="tableColumns"
+    :loading="loading"
+    :row-selection="selectable ? rowSelection : undefined"
+    :pagination="false"
+    :scroll="{ x: 'max-content' }"
+    size="middle"
+    bordered
     class="w-full"
-    @selection-change="(rows: any[]) => emit('selection-change', rows)"
   >
-    <el-table-column v-if="selectable" type="selection" width="48" />
-    <el-table-column
-      v-for="column in columns"
-      :key="column.prop"
-      :prop="column.prop"
-      :label="column.label"
-      :width="column.width"
-      :min-width="column.minWidth"
-      :fixed="column.fixed"
-      show-overflow-tooltip
-    >
-      <template #default="scope">
-        <slot
-          v-if="column.slot"
-          :name="column.slot"
-          :row="scope.row"
-          :index="scope.$index"
-        />
-        <span v-else>{{ scope.row[column.prop] }}</span>
-      </template>
-    </el-table-column>
-    <template #empty>
+    <template #bodyCell="{ column, record, index }">
+      <slot
+        v-if="column.slot"
+        :name="column.slot"
+        :row="record"
+        :index="index"
+      />
+      <span v-else>{{ record[column.key as string] }}</span>
+    </template>
+    <template #emptyText>
       <AppEmpty :description="emptyText" />
     </template>
-  </el-table>
+  </a-table>
 </template>
 
 <script setup lang="ts">
@@ -44,7 +35,7 @@ export interface AppTableColumn {
   slot?: string
 }
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     data: any[]
     columns: AppTableColumn[]
@@ -60,4 +51,22 @@ withDefaults(
 )
 
 const emit = defineEmits<{ (e: 'selection-change', rows: any[]): void }>()
+
+const tableColumns = computed(() =>
+  props.columns.map((column) => ({
+    key: column.prop,
+    dataIndex: column.prop,
+    title: column.label,
+    width: column.width,
+    fixed: column.fixed,
+    ellipsis: true,
+    slot: column.slot
+  }))
+)
+
+const rowSelection = {
+  onChange: (_selectedRowKeys: any[], selectedRows: any[]) => {
+    emit('selection-change', selectedRows)
+  }
+}
 </script>

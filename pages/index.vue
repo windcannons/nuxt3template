@@ -65,7 +65,7 @@ const { data: stats } = await useAsyncData('dashboard-stats', () => getDashboard
 const banners = [
   {
     title: 'Nuxt3 初始化模板',
-    desc: 'SSR + TypeScript + UnoCSS + Element Plus + Pinia + i18n 开箱即用',
+    desc: 'SSR + TypeScript + UnoCSS + Ant Design Vue + Pinia + i18n 开箱即用',
     color: 'linear-gradient(135deg, #16a34a, #22c55e)'
   },
   {

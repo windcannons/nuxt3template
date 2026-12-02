@@ -4,7 +4,7 @@
       <slot />
       <div class="ml-auto flex gap-2">
         <AppButton size="sm" @click="emit('search')">
-          <el-icon><Search /></el-icon>
+          <SearchOutlined />
           <span>{{ t('common.search') }}</span>
         </AppButton>
         <AppButton size="sm" variant="default" @click="emit('reset')">
@@ -16,7 +16,7 @@
 </template>
 
 <script setup lang="ts">
-import { Search } from '@element-plus/icons-vue'
+import SearchOutlined from '@ant-design/icons-vue/es/icons/SearchOutlined'
 
 const emit = defineEmits<{
   (e: 'search'): void

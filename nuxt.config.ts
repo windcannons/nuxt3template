@@ -1,3 +1,31 @@
+﻿import Components from 'unplugin-vue-components/vite'
+// Ant Design Vue 组件映射到各自的模块入口，避免引入 es/index 导致 dev 预构建打包整个组件库
+const antdComponents: Record<string, { from: string; name?: string }> = {
+  AConfigProvider: { from: 'ant-design-vue/lib/config-provider' },
+  AButton: { from: 'ant-design-vue/lib/button' },
+  ACheckbox: { from: 'ant-design-vue/lib/checkbox' },
+  ADescriptions: { from: 'ant-design-vue/lib/descriptions' },
+  ADescriptionsItem: { from: 'ant-design-vue/lib/descriptions', name: 'DescriptionsItem' },
+  ADropdown: { from: 'ant-design-vue/lib/dropdown' },
+  AForm: { from: 'ant-design-vue/lib/form' },
+  AFormItem: { from: 'ant-design-vue/lib/form', name: 'FormItem' },
+  AInput: { from: 'ant-design-vue/lib/input' },
+  AInputPassword: { from: 'ant-design-vue/lib/input', name: 'InputPassword' },
+  AMenu: { from: 'ant-design-vue/lib/menu' },
+  AMenuItem: { from: 'ant-design-vue/lib/menu', name: 'MenuItem' },
+  AMenuDivider: { from: 'ant-design-vue/lib/menu', name: 'MenuDivider' },
+  AModal: { from: 'ant-design-vue/lib/modal' },
+  APagination: { from: 'ant-design-vue/lib/pagination' },
+  ARadio: { from: 'ant-design-vue/lib/radio' },
+  ARadioGroup: { from: 'ant-design-vue/lib/radio', name: 'RadioGroup' },
+  ASelect: { from: 'ant-design-vue/lib/select' },
+  ASelectOption: { from: 'ant-design-vue/lib/select', name: 'SelectOption' },
+  ATable: { from: 'ant-design-vue/lib/table' },
+  ATag: { from: 'ant-design-vue/lib/tag' }
+}
+
+const antdModules = [...new Set(Object.values(antdComponents).map((item) => item.from))]
+
 export default defineNuxtConfig({
   // 启用 SSR，服务端渲染 + Nitro 接口（mock 数据）均可使用
   // 如需纯静态部署，使用 pnpm generate，并在 nitro.prerender 中补充路由
@@ -24,7 +52,7 @@ export default defineNuxtConfig({
         },
         {
           name: 'description',
-          content: '基于 Nuxt3 + TypeScript + UnoCSS + Element Plus 的开箱即用初始化模板'
+          content: '基于 Nuxt3 + TypeScript + UnoCSS + Ant Design Vue 的开箱即用初始化模板'
         },
         {
           name: 'theme-color',
@@ -40,23 +68,48 @@ export default defineNuxtConfig({
   },
 
   // 全局样式
-  css: [
-    'aos/dist/aos.css',
-    'element-plus/dist/index.css',
-    'element-plus/theme-chalk/dark/css-vars.css',
-    '~/assets/css/index.less'
-  ],
+  css: ['ant-design-vue/dist/reset.css', 'aos/dist/aos.css', '~/assets/css/index.less'],
 
   // Nuxt 模块：官方 Pinia / i18n / UnoCSS / VueUse
-  modules: [
-    '@vueuse/nuxt',
-    '@unocss/nuxt',
-    '@pinia/nuxt',
-    '@nuxtjs/i18n'
-  ],
+  modules: ['@vueuse/nuxt', '@unocss/nuxt', '@pinia/nuxt', '@nuxtjs/i18n'],
 
-  build: {
-    transpile: [/echarts/]
+  vite: {
+    plugins: [
+      // Ant Design Vue 组件按需自动引入（a-xxx 前缀）
+      Components({
+        dirs: [],
+        dts: false,
+        resolvers: [(name: string) => antdComponents[name]]
+      })
+    ],
+    optimizeDeps: {
+      // 显式预构建体积较大的依赖，避免 dev 启动时边发现边打包
+      include: [
+        ...antdModules,
+        'ant-design-vue/lib/theme',
+        'ant-design-vue/lib/locale/zh_CN',
+        'ant-design-vue/lib/message',
+        'ant-design-vue/lib/modal',
+        '@ant-design/icons-vue/es/icons/UserOutlined',
+        '@ant-design/icons-vue/es/icons/LockOutlined',
+        '@ant-design/icons-vue/es/icons/PlusOutlined',
+        '@ant-design/icons-vue/es/icons/SearchOutlined',
+        '@ant-design/icons-vue/es/icons/BulbOutlined',
+        '@ant-design/icons-vue/es/icons/BulbFilled',
+        '@ant-design/icons-vue/es/icons/AppstoreOutlined',
+        '@ant-design/icons-vue/es/icons/FileTextOutlined',
+        'echarts/core',
+        'echarts/charts',
+        'echarts/components',
+        'echarts/renderers',
+        'echarts/features',
+        'vue-echarts',
+        'swiper',
+        'swiper/modules',
+        'aos',
+        'mitt'
+      ]
+    }
   },
 
   postcss: {

@@ -18,18 +18,18 @@
         </div>
       </div>
 
-      <el-descriptions :column="2" border class="mt-6">
-        <el-descriptions-item label="用户 ID">{{ user.id }}</el-descriptions-item>
-        <el-descriptions-item label="角色">{{ user.role }}</el-descriptions-item>
-        <el-descriptions-item label="邮箱">{{ user.email }}</el-descriptions-item>
-        <el-descriptions-item label="手机号">{{ user.phone || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="状态">
+      <a-descriptions :column="2" bordered class="mt-6">
+        <a-descriptions-item label="用户 ID">{{ user.id }}</a-descriptions-item>
+        <a-descriptions-item label="角色">{{ user.role }}</a-descriptions-item>
+        <a-descriptions-item label="邮箱">{{ user.email }}</a-descriptions-item>
+        <a-descriptions-item label="手机号">{{ user.phone || '-' }}</a-descriptions-item>
+        <a-descriptions-item label="状态">
           {{ user.status === 'active' ? '启用' : '禁用' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="创建时间">
+        </a-descriptions-item>
+        <a-descriptions-item label="创建时间">
           {{ formatDateTime(user.createdAt) }}
-        </el-descriptions-item>
-      </el-descriptions>
+        </a-descriptions-item>
+      </a-descriptions>
     </div>
 
     <AppEmpty v-else description="用户不存在或已被删除" />
