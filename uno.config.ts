@@ -1,9 +1,8 @@
-import { defineConfig } from 'unocss'
-import presetUno from '@unocss/preset-uno'
+import { defineConfig, presetWind3 } from 'unocss'
 
 export default defineConfig({
   // 暗色模式基于 html.dark，与 Ant Design Vue 暗色主题保持一致
-  presets: [presetUno({ dark: 'class' })],
+  presets: [presetWind3({ dark: 'class' })],
 
   theme: {
     colors: {

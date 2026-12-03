@@ -1,4 +1,6 @@
-export type UserStatus = 'active' | 'disabled'
+import type { CreateUserPayload, RoleValue, StatusValue, UpdateUserPayload } from '~/shared/schema'
+
+export type UserStatus = StatusValue
 
 export interface ServerUser {
   id: number
@@ -6,12 +8,12 @@ export interface ServerUser {
   nickname: string
   email: string
   phone: string
-  role: string
+  role: RoleValue
   status: UserStatus
   createdAt: string
 }
 
-const roles = ['admin', 'editor', 'viewer']
+const roles: RoleValue[] = ['admin', 'editor', 'viewer']
 const nicknames = [
   '张伟',
   '李娜',
@@ -63,23 +65,23 @@ export function findUser(id: number) {
   return userList.find((user) => user.id === id)
 }
 
-export function createUserRecord(payload: Partial<ServerUser>): ServerUser {
+export function createUserRecord(payload: CreateUserPayload): ServerUser {
   const nextId = userList.reduce((max, user) => Math.max(max, user.id), 0) + 1
   const record: ServerUser = {
     id: nextId,
-    username: payload.username || `user${nextId}`,
-    nickname: payload.nickname || '新用户',
-    email: payload.email || `user${nextId}@example.com`,
-    phone: payload.phone || '',
-    role: payload.role || 'viewer',
-    status: payload.status || 'active',
+    username: payload.username,
+    nickname: payload.nickname,
+    email: payload.email,
+    phone: payload.phone,
+    role: payload.role,
+    status: payload.status ?? 'active',
     createdAt: new Date().toISOString()
   }
   userList = [record, ...userList]
   return record
 }
 
-export function updateUserRecord(id: number, payload: Partial<ServerUser>) {
+export function updateUserRecord(id: number, payload: UpdateUserPayload) {
   const index = userList.findIndex((user) => user.id === id)
   if (index === -1) return null
   userList[index] = { ...userList[index], ...payload, id }

@@ -1,13 +1,15 @@
 export default defineEventHandler((event) => {
-  const host = getRequestHeader(event, 'host') || 'localhost:3000'
-  const proto = getRequestHeader(event, 'x-forwarded-proto') || 'http'
+  const siteUrl = getSiteUrl(event)
 
   setHeader(event, 'Content-Type', 'text/plain; charset=utf-8')
   return [
     'User-agent: *',
     'Allow: /',
+    'Disallow: /users',
+    'Disallow: /mine',
+    'Disallow: /login',
     '',
-    `Sitemap: ${proto}://${host}/sitemap.xml`,
+    `Sitemap: ${siteUrl}/sitemap.xml`,
     ''
   ].join('\n')
 })

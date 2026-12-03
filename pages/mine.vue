@@ -74,7 +74,7 @@
 </template>
 
 <script setup lang="ts">
-useSeo({ title: '个人中心', description: '登录态、主题、国际化与持久化演示' })
+useSeo({ title: '个人中心', description: '登录态、主题、国际化与持久化演示', noindex: true })
 
 const { user, isLoggedIn, logout } = useAuth()
 const { isDark } = useTheme()

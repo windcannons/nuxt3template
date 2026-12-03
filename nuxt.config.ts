@@ -26,6 +26,9 @@ const antdComponents: Record<string, { from: string; name?: string }> = {
 
 const antdModules = [...new Set(Object.values(antdComponents).map((item) => item.from))]
 
+// 站点地址：sitemap / robots 需要绝对地址，且静态生成时需在构建期确定
+const siteUrl = (process.env.NUXT_PUBLIC_SITE_URL || '').replace(/\/+$/, '')
+
 export default defineNuxtConfig({
   // 启用 SSR，服务端渲染 + Nitro 接口（mock 数据）均可使用
   // 如需纯静态部署，使用 pnpm generate，并在 nitro.prerender 中补充路由
@@ -120,11 +123,15 @@ export default defineNuxtConfig({
     }
   },
 
-  // 运行时配置，通过 .env 覆盖：NUXT_PUBLIC_API_BASE
+  // 运行时配置，通过 .env 覆盖：NUXT_PUBLIC_API_BASE / NUXT_PUBLIC_SITE_URL
   runtimeConfig: {
     public: {
       appName: 'Nuxt3 Template',
-      apiBase: ''
+      apiBase: '',
+      // 站点绝对地址，用于 canonical / sitemap / robots；部署时通过 NUXT_PUBLIC_SITE_URL 覆盖
+      siteUrl: '',
+      // 默认社交分享图，页面可用 useSeo({ image }) 覆盖
+      ogImage: '/og-image.png'
     }
   },
 
@@ -148,6 +155,17 @@ export default defineNuxtConfig({
 
   pinia: {
     storesDirs: ['./stores/**']
+  },
+
+  // 静态生成时预渲染 SEO 入口文件（仅在配置了 NUXT_PUBLIC_SITE_URL 时才有意义）
+  nitro: {
+    // ant-design-vue 以无扩展名子路径引用图标，图标包与其 babel 运行时辅助需内联打包
+    externals: {
+      inline: ['@ant-design/icons-vue', '@ant-design/icons-svg', '@babel/runtime']
+    },
+    prerender: {
+      routes: siteUrl ? ['/sitemap.xml', '/robots.txt'] : []
+    }
   },
 
   typescript: {

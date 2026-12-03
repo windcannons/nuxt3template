@@ -1,132 +1,193 @@
 <template>
-  <div class="app-container space-y-6">
-    <section data-aos="fade-up">
-      <AppSwiper :items="banners" height="200px" />
-    </section>
-
-    <section class="grid grid-cols-2 gap-4 lg:grid-cols-4" data-aos="fade-up">
-      <div v-for="item in statCards" :key="item.label" class="app-card p-4">
-        <p class="text-sm text-muted">{{ item.label }}</p>
-        <p class="mt-2 text-2xl font-bold">{{ item.value }}</p>
-        <p class="mt-1 text-xs" :class="item.trend >= 0 ? 'text-green-600' : 'text-red-500'">
-          {{ item.trend >= 0 ? '↑' : '↓' }} {{ Math.abs(item.trend) }}%
+  <div class="app-container space-y-10 py-8">
+    <!-- Hero -->
+    <section
+      class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary-500 via-primary-600 to-primary-700 p-10 text-white shadow-lg dark:from-primary-600 dark:via-primary-700 dark:to-primary-800"
+      data-aos="fade-up"
+    >
+      <div class="pointer-events-none absolute inset-0 opacity-10">
+        <div class="absolute -right-20 -top-20 h-80 w-80 rounded-full bg-white blur-3xl" />
+        <div class="absolute -bottom-20 -left-20 h-60 w-60 rounded-full bg-white blur-3xl" />
+      </div>
+      <div class="relative z-10 space-y-4">
+        <span
+          class="inline-block rounded-full bg-white/20 px-4 py-1 text-xs font-medium backdrop-blur"
+          >v3 · 开箱即用</span
+        >
+        <h1 class="text-3xl font-bold leading-tight sm:text-4xl md:text-5xl">Nuxt3 Template</h1>
+        <p class="max-w-2xl text-base opacity-90 sm:text-lg">
+          SSR + TypeScript + Ant Design Vue + UnoCSS + Pinia + i18n ——
+          一套经过生产实践验证的中后台初始化模板
         </p>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <NuxtLink
+            to="/users"
+            class="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 font-medium text-primary-700 shadow-md transition hover:bg-gray-100"
+          >
+            查看完整示例 →
+          </NuxtLink>
+          <NuxtLink
+            to="/login"
+            class="inline-flex items-center gap-2 rounded-lg border border-white/40 bg-white/10 px-5 py-2.5 font-medium text-white backdrop-blur transition hover:bg-white/20"
+          >
+            体验登录流程
+          </NuxtLink>
+        </div>
       </div>
     </section>
 
-    <section class="grid gap-4 lg:grid-cols-3">
-      <div class="app-card p-4 lg:col-span-2">
-        <h2 class="mb-2 font-semibold">近 7 日新增用户</h2>
-        <AppChart :option="trendOption" height="280px" />
+    <!-- 核心优势 -->
+    <section data-aos="fade-up">
+      <div class="mb-6 text-center">
+        <h2 class="text-2xl font-bold sm:text-3xl">模板亮点</h2>
+        <p class="mt-2 text-muted">针对中后台场景的精心选择</p>
       </div>
-      <div class="app-card p-4">
-        <h2 class="mb-2 font-semibold">角色分布</h2>
-        <AppChart :option="roleOption" height="280px" />
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <NuxtLink
+          v-for="item in highlights"
+          :key="item.title"
+          :to="item.link"
+          class="app-card p-5 transition-transform hover:-translate-y-1"
+        >
+          <div class="text-2xl">{{ item.icon }}</div>
+          <h3 class="mt-3 font-semibold">{{ item.title }}</h3>
+          <p class="mt-1 text-sm text-muted">{{ item.desc }}</p>
+        </NuxtLink>
       </div>
     </section>
 
-    <section class="grid gap-4 md:grid-cols-3" data-aos="fade-up">
-      <NuxtLink
-        v-for="feature in features"
-        :key="feature.to"
-        :to="feature.to"
-        class="app-card p-5 transition-transform duration-200 hover:-translate-y-1"
-      >
-        <div class="text-2xl">{{ feature.icon }}</div>
-        <h3 class="mt-3 font-semibold">{{ feature.title }}</h3>
-        <p class="mt-1 text-sm text-muted">{{ feature.desc }}</p>
-      </NuxtLink>
+    <!-- 功能入口 -->
+    <section data-aos="fade-up">
+      <div class="mb-6 text-center">
+        <h2 class="text-2xl font-bold sm:text-3xl">快速体验</h2>
+        <p class="mt-2 text-muted">打开即用，每个页面都是一个完整示例</p>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <NuxtLink
+          v-for="feature in features"
+          :key="feature.to"
+          :to="feature.to"
+          class="app-card group p-5 transition-all hover:-translate-y-1 hover:shadow-md"
+        >
+          <div class="flex items-start justify-between">
+            <div class="text-3xl">{{ feature.icon }}</div>
+            <span class="text-primary opacity-0 transition group-hover:opacity-100">→</span>
+          </div>
+          <h3 class="mt-4 font-semibold">{{ feature.title }}</h3>
+          <p class="mt-1 text-sm text-muted">{{ feature.desc }}</p>
+        </NuxtLink>
+      </div>
+    </section>
+
+    <!-- 技术栈 -->
+    <section data-aos="fade-up">
+      <div class="mb-6 text-center">
+        <h2 class="text-2xl font-bold sm:text-3xl">技术栈</h2>
+        <p class="mt-2 text-muted">每个选型都经过评估</p>
+      </div>
+      <div class="app-card p-5">
+        <div class="flex flex-wrap justify-center gap-2.5">
+          <span
+            v-for="tech in techStack"
+            :key="tech"
+            class="rounded-md bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300"
+          >
+            {{ tech }}
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 快速上手 -->
+    <section data-aos="fade-up">
+      <div class="mb-6 text-center">
+        <h2 class="text-2xl font-bold sm:text-3xl">快速上手</h2>
+        <p class="mt-2 text-muted">三条命令开始开发</p>
+      </div>
+      <div class="app-card overflow-hidden p-0">
+        <div
+          class="flex items-center gap-2 border-b border-gray-200 bg-gray-50 px-4 py-2 dark:border-gray-700 dark:bg-gray-800"
+        >
+          <span class="h-3 w-3 rounded-full bg-red-400" />
+          <span class="h-3 w-3 rounded-full bg-yellow-400" />
+          <span class="h-3 w-3 rounded-full bg-green-400" />
+          <span class="ml-2 text-xs text-muted">终端</span>
+        </div>
+        <div class="bg-gray-900 p-4 font-mono text-sm text-gray-100">
+          <p class="mb-2"><span class="text-green-400">$</span> pnpm install</p>
+          <p class="mb-2"><span class="text-green-400">$</span> pnpm dev</p>
+          <p><span class="text-gray-500"># 浏览器打开 http://localhost:8090</span></p>
+        </div>
+      </div>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { DashboardStats } from '~/api/modules/stats'
-import { getDashboardStats } from '~/api/modules/stats'
-
 useSeo({
   title: '首页',
-  description: 'Nuxt3 初始化模板首页，包含数据看板、ECharts 图表、Swiper 轮播与功能入口示例'
+  description:
+    'Nuxt3 初始化模板 — SSR + TypeScript + Ant Design Vue + UnoCSS + Pinia + i18n，开箱即用'
 })
 
-const fallback: DashboardStats = {
-  totalUsers: 0,
-  activeUsers: 0,
-  newToday: 0,
-  growth: 0,
-  trend: [],
-  roles: []
-}
-
-const { data: stats } = await useAsyncData('dashboard-stats', () => getDashboardStats(), {
-  default: () => fallback
-})
-
-const banners = [
+const highlights = [
   {
-    title: 'Nuxt3 初始化模板',
-    desc: 'SSR + TypeScript + UnoCSS + Ant Design Vue + Pinia + i18n 开箱即用',
-    color: 'linear-gradient(135deg, #16a34a, #22c55e)'
+    icon: '⚡',
+    title: 'SSR / 静态生成',
+    desc: '支持 nuxt dev / build / generate，自动路由与文件系统约定',
+    link: '/components'
   },
   {
-    title: '基础设施已封装',
-    desc: '请求层、分页列表、登录态、权限、主题、SEO 一键复用',
-    color: 'linear-gradient(135deg, #0ea5e9, #6366f1)'
+    icon: '🔒',
+    title: '类型安全',
+    desc: 'TypeScript 全覆盖，API 模块与 Store 均有完整类型定义',
+    link: '/components'
   },
   {
-    title: 'Mock 接口可运行',
-    desc: '内置 Nitro 接口：登录、用户 CRUD、统计看板，脱离后端即可开发',
-    color: 'linear-gradient(135deg, #f59e0b, #ef4444)'
+    icon: '🎨',
+    title: '按需引入',
+    desc: 'Ant Design Vue 组件自动按需加载，不打包无用代码',
+    link: '/components'
+  },
+  {
+    icon: '🌙',
+    title: '主题切换',
+    desc: '一键浅色 / 深色切换，Ant Design Vue + UnoCSS 双主题联动',
+    link: '/mine'
+  },
+  {
+    icon: '🌍',
+    title: '国际化',
+    desc: 'vue-i18n 集成，cookie 记忆语言，支持懒加载 locales',
+    link: '/mine'
+  },
+  {
+    icon: '🧪',
+    title: 'Mock 接口',
+    desc: 'Nitro 内置登录 / 用户 CRUD 接口，脱离后端即可开发',
+    link: '/login'
   }
 ]
 
-const statCards = computed(() => [
-  { label: '用户总数', value: stats.value?.totalUsers ?? 0, trend: stats.value?.growth ?? 0 },
-  { label: '活跃用户', value: stats.value?.activeUsers ?? 0, trend: 8.2 },
-  { label: '今日新增', value: stats.value?.newToday ?? 0, trend: 3.1 },
-  { label: '角色数量', value: stats.value?.roles?.length ?? 0, trend: 0 }
-])
-
-const trendOption = computed(() => ({
-  tooltip: { trigger: 'axis' },
-  grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
-  xAxis: {
-    type: 'category',
-    boundaryGap: false,
-    data: (stats.value?.trend ?? []).map((item) => item.date)
-  },
-  yAxis: { type: 'value' },
-  series: [
-    {
-      name: '新增用户',
-      type: 'line',
-      smooth: true,
-      symbolSize: 6,
-      data: (stats.value?.trend ?? []).map((item) => item.value),
-      itemStyle: { color: '#16a34a' },
-      areaStyle: { color: 'rgba(22, 163, 74, 0.15)' }
-    }
-  ]
-}))
-
-const roleOption = computed(() => ({
-  tooltip: { trigger: 'item' },
-  legend: { bottom: 0 },
-  series: [
-    {
-      name: '角色分布',
-      type: 'pie',
-      radius: ['45%', '70%'],
-      avoidLabelOverlap: true,
-      label: { show: false },
-      data: (stats.value?.roles ?? []).map((item) => ({ name: item.name, value: item.value }))
-    }
-  ]
-}))
-
 const features = [
-  { to: '/users', icon: '👥', title: '用户管理 CRUD', desc: '查询、分页、新增、编辑、删除、详情完整示例' },
-  { to: '/components', icon: '🧩', title: '基础组件库', desc: '按钮、弹窗、表格、分页、图表、轮播等通用组件' },
-  { to: '/mine', icon: '⚙️', title: '个人中心', desc: '登录态、主题切换、国际化与 Pinia 持久化演示' }
+  { to: '/users', icon: '👥', title: '用户管理', desc: '完整 CRUD 示例' },
+  { to: '/components', icon: '🧩', title: '组件示例', desc: '通用组件库' },
+  { to: '/mine', icon: '👤', title: '个人中心', desc: '登录态 / 持久化' },
+  { to: '/login', icon: '🔐', title: '登录页', desc: '表单校验示例' }
+]
+
+const techStack = [
+  'Nuxt 3.11',
+  'Vue 3',
+  'TypeScript',
+  'Vite 5',
+  'Nitro',
+  'Ant Design Vue 4',
+  'UnoCSS',
+  'Pinia',
+  'vue-i18n',
+  'ECharts',
+  'Swiper',
+  'VueUse'
 ]
 </script>

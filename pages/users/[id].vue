@@ -41,7 +41,7 @@ import type { UserItem } from '~/api/modules/user'
 import { getUserDetail } from '~/api/modules/user'
 
 definePageMeta({ layout: 'admin', requiresAuth: true, title: '用户详情' })
-useSeo({ title: '用户详情' })
+useSeo({ title: '用户详情', noindex: true })
 
 const route = useRoute()
 const userId = computed(() => String(route.params.id))

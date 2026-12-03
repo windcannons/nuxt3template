@@ -1,21 +1,22 @@
-export interface PageResult<T> {
-  list: T[]
-  total: number
-}
+import type { PageResult } from '~/api/modules/user'
 
-export interface UsePaginatedListOptions {
+export interface UsePaginatedListOptions<Q extends { page: number; pageSize: number }> {
   pageSize?: number
   immediate?: boolean
-  params?: () => Record<string, any>
+  /** 额外查询参数（分页参数 page / pageSize 由内部自动拼接） */
+  params?: () => Partial<Omit<Q, 'page' | 'pageSize'>>
 }
 
 /**
  * 分页列表通用逻辑：分页、加载更多、刷新、搜索
+ *
+ * @typeParam T  列表项类型
+ * @typeParam Q  完整查询参数类型（需包含 page / pageSize）
  */
-export function usePaginatedList<T>(
-  fetcher: (query: Record<string, any>) => Promise<PageResult<T>>,
-  options: UsePaginatedListOptions = {}
-) {
+export function usePaginatedList<
+  T,
+  Q extends { page: number; pageSize: number } = { page: number; pageSize: number }
+>(fetcher: (query: Q) => Promise<PageResult<T>>, options: UsePaginatedListOptions<Q> = {}) {
   const page = ref(1)
   const pageSize = ref(options.pageSize ?? 10)
   const list = ref([]) as Ref<T[]>
@@ -29,11 +30,12 @@ export function usePaginatedList<T>(
     loading.value = true
     error.value = null
     try {
-      const result = await fetcher({
+      const query = {
         ...(options.params?.() ?? {}),
         page: page.value,
         pageSize: pageSize.value
-      })
+      } as unknown as Q
+      const result = await fetcher(query)
       list.value = reset ? result.list : [...list.value, ...result.list]
       total.value = result.total
     } catch (err) {

@@ -31,7 +31,10 @@
       </div>
     </AppSearchBar>
 
-    <div v-if="recentKeywords.length" class="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted">
+    <div
+      v-if="recentKeywords.length"
+      class="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted"
+    >
       <span>最近搜索：</span>
       <span
         v-for="item in recentKeywords"
@@ -65,7 +68,9 @@
         </template>
         <template #actions="{ row }">
           <div class="flex gap-2">
-            <AppButton size="sm" variant="ghost" @click="navigateTo(`/users/${row.id}`)">详情</AppButton>
+            <AppButton size="sm" variant="ghost" @click="navigateTo(`/users/${row.id}`)"
+              >详情</AppButton
+            >
             <AppButton size="sm" variant="default" @click="handleEdit(row)">编辑</AppButton>
             <AppButton size="sm" variant="danger" @click="handleDelete(row)">删除</AppButton>
           </div>
@@ -128,11 +133,12 @@ import PlusOutlined from '@ant-design/icons-vue/es/icons/PlusOutlined'
 import type { FormInstance, Rule } from 'ant-design-vue/es/form'
 import message from 'ant-design-vue/lib/message'
 import Modal from 'ant-design-vue/lib/modal'
-import type { UserItem, UserQuery } from '~/api/modules/user'
+import type { UserItem } from '~/api/modules/user'
 import { createUser, deleteUser, getUserList, updateUser } from '~/api/modules/user'
+import type { CreateUserPayload, RoleValue, UpdateUserPayload } from '~/shared/schema'
 
 definePageMeta({ layout: 'admin', requiresAuth: true, title: '用户管理' })
-useSeo({ title: '用户管理', description: '用户 CRUD 完整示例页面' })
+useSeo({ title: '用户管理', description: '用户 CRUD 完整示例页面', noindex: true })
 
 const keyword = ref('')
 const status = ref('')
@@ -153,7 +159,7 @@ const {
   openCreate,
   openEdit,
   closeDialog
-} = useTable<UserItem>((query) => getUserList(query as unknown as UserQuery), {
+} = useTable<UserItem>((query) => getUserList(query), {
   immediate: true,
   params: () => ({ keyword: keyword.value, status: status.value })
 })
@@ -172,13 +178,13 @@ const columns = [
 
 const formRef = ref<FormInstance>()
 const submitting = ref(false)
-const form = reactive({
+const form = reactive<CreateUserPayload>({
   username: '',
   nickname: '',
   email: '',
   phone: '',
   role: 'viewer',
-  status: 'active' as 'active' | 'disabled'
+  status: 'active'
 })
 
 const rules: Record<string, Rule[]> = {
@@ -189,7 +195,7 @@ const rules: Record<string, Rule[]> = {
     {
       validator: (_rule, value, callback) => {
         if (!value || isEmail(value)) callback()
-        else callback(new Error('邮箱格式不正确'))
+        else callback('邮箱格式不正确')
       },
       trigger: 'blur'
     }
@@ -198,7 +204,7 @@ const rules: Record<string, Rule[]> = {
     {
       validator: (_rule, value, callback) => {
         if (!value || isPhone(value)) callback()
-        else callback(new Error('手机号格式不正确'))
+        else callback('手机号格式不正确')
       },
       trigger: 'blur'
     }
@@ -206,11 +212,15 @@ const rules: Record<string, Rule[]> = {
 }
 
 function roleText(role: string) {
-  return ({ admin: '管理员', editor: '编辑', viewer: '访客' } as Record<string, string>)[role] || role
+  return (
+    ({ admin: '管理员', editor: '编辑', viewer: '访客' } as Record<string, string>)[role] || role
+  )
 }
 
 function roleTagColor(role: string) {
-  return ({ admin: 'red', editor: 'orange', viewer: undefined } as Record<string, string | undefined>)[role]
+  return (
+    { admin: 'red', editor: 'orange', viewer: undefined } as Record<string, string | undefined>
+  )[role]
 }
 
 function fillForm(row?: UserItem | null) {
@@ -275,8 +285,8 @@ async function handleSubmit() {
     }
     closeDialog()
     await load(true)
-  } catch (error: any) {
-    message.error(error?.message || '保存失败')
+  } catch {
+    // 保存失败提示由请求层统一处理
   } finally {
     submitting.value = false
   }
@@ -298,10 +308,8 @@ async function handleDelete(row: UserItem) {
     await deleteUser(row.id)
     message.success('删除成功')
     await load()
-  } catch (error: any) {
-    if (error?.message !== 'cancel') {
-      message.error(error?.message || '删除失败')
-    }
+  } catch {
+    // 取消或请求失败（错误提示由请求层统一处理）
   }
 }
 </script>

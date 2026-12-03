@@ -1,10 +1,12 @@
-export default defineEventHandler(async (event) => {
-  const body = await readBody(event)
-  const username = body?.username?.trim()
-  const password = body?.password
+import { loginSchema, readValidatedBody } from '~/shared/schema'
+import { isAuthenticated } from '~/server/utils/auth'
+import { ok, fail } from '~/server/utils/response'
 
-  if (!username || !password) {
-    return fail('用户名和密码不能为空')
+export default defineEventHandler(async (event) => {
+  const { username, password } = await readValidatedBody(event, loginSchema)
+
+  if (isAuthenticated(event)) {
+    return fail('已登录', 400)
   }
 
   // 演示账号

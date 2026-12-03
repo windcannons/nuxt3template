@@ -46,7 +46,7 @@ import type { FormInstance, Rule } from 'ant-design-vue/es/form'
 import message from 'ant-design-vue/lib/message'
 
 definePageMeta({ layout: 'auth' })
-useSeo({ title: '登录', description: 'Nuxt3 Template 登录页示例' })
+useSeo({ title: '登录', description: 'Nuxt3 Template 登录页示例', noindex: true })
 
 const { t } = useI18n()
 const route = useRoute()
@@ -84,8 +84,8 @@ async function handleSubmit() {
     message.success('登录成功')
     const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/'
     await navigateTo(redirect)
-  } catch (error: any) {
-    message.error(error?.message || '登录失败')
+  } catch {
+    // 登录失败提示由请求层统一处理
   } finally {
     loading.value = false
   }

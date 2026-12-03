@@ -1,13 +1,12 @@
-export default defineEventHandler((event) => {
-  if (!isAuthenticated(event)) {
-    return fail('未登录', 401)
-  }
+import { getValidatedQuery, userQuerySchema } from '~/shared/schema'
+import { isAuthenticated } from '~/server/utils/auth'
+import { getUsers } from '~/server/utils/users'
+import { ok, fail } from '~/server/utils/response'
 
-  const query = getQuery(event)
-  const page = Number(query.page) || 1
-  const pageSize = Number(query.pageSize) || 10
-  const keyword = String(query.keyword || '').trim().toLowerCase()
-  const status = String(query.status || '').trim()
+export default defineEventHandler((event) => {
+  if (!isAuthenticated(event)) return fail('未登录', 401)
+
+  const { page, pageSize, keyword, status } = getValidatedQuery(event, userQuerySchema)
 
   let list = getUsers()
   if (keyword) {

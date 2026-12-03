@@ -1,12 +1,10 @@
-const routes = ['/', '/users', '/components', '/mine', '/login']
+// 仅收录公开页面，登录/用户管理/个人中心等私有页不进入 sitemap
+const routes = ['/', '/components']
 
 export default defineEventHandler((event) => {
-  const host = getRequestHeader(event, 'host') || 'localhost:3000'
-  const proto = getRequestHeader(event, 'x-forwarded-proto') || 'http'
+  const siteUrl = getSiteUrl(event)
 
-  const urls = routes
-    .map((route) => `  <url><loc>${proto}://${host}${route}</loc></url>`)
-    .join('\n')
+  const urls = routes.map((route) => `  <url><loc>${siteUrl}${route}</loc></url>`).join('\n')
 
   setHeader(event, 'Content-Type', 'application/xml; charset=utf-8')
   return [
