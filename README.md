@@ -52,6 +52,7 @@ pnpm generate
 | 变量                   | 说明                                                              | 默认值              |
 | ---------------------- | ----------------------------------------------------------------- | ------------------- |
 | `NUXT_PUBLIC_API_BASE` | 接口基础地址，留空表示同源（走 Nitro Mock 接口）                  | 空                  |
+| `NUXT_PUBLIC_API_SUCCESS_CODE` | 接口响应的成功 code，请求层据此解包 `{ code, message, data }` | `200`               |
 | `NUXT_PUBLIC_APP_NAME` | 应用名称，用于页面标题                                            | `Nuxt3 Template`    |
 | `NUXT_PUBLIC_SITE_URL` | 站点绝对地址，用于 canonical / sitemap / robots，部署时填真实域名 | 空（回退请求 host） |
 | `NUXT_PUBLIC_OG_IMAGE` | 默认社交分享图                                                    | `/og-image.png`     |

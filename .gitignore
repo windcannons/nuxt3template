@@ -12,6 +12,9 @@ node_modules
 # Test coverage
 coverage
 
+# Tool caches
+.eslintcache
+
 # Logs
 logs
 *.log

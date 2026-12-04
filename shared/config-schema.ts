@@ -6,6 +6,7 @@ import { z } from 'zod'
 export const publicConfigSchema = z.object({
   appName: z.string().min(1, 'NUXT_PUBLIC_APP_NAME 不能为空'),
   apiBase: z.string().optional().default(''),
+  apiSuccessCode: z.number().optional().default(200),
   siteUrl: z
     .string()
     .optional()

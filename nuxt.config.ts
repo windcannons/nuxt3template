@@ -128,6 +128,7 @@ export default defineNuxtConfig({
     public: {
       appName: 'Nuxt3 Template',
       apiBase: '',
+      apiSuccessCode: 200,
       // 站点绝对地址，用于 canonical / sitemap / robots；部署时通过 NUXT_PUBLIC_SITE_URL 覆盖
       siteUrl: '',
       // 默认社交分享图，页面可用 useSeo({ image }) 覆盖
