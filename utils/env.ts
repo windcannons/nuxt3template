@@ -1,7 +1,11 @@
+/**
+ * 环境判断：优先使用 Nuxt 内置 import.meta，避免 SSR 下 process.env 不稳定
+ */
+
 export function isProd() {
-  return process.env.NODE_ENV === "production";
+  return !import.meta.dev
 }
 
 export function isDev() {
-  return process.env.NODE_ENV === "development";
+  return import.meta.dev
 }

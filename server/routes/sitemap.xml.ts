@@ -1,4 +1,5 @@
 // 仅收录公开页面，登录/用户管理/个人中心等私有页不进入 sitemap
+// TODO: 每次新增公开页面后，记得把路由加到这个列表里
 const routes = ['/', '/components']
 
 export default defineEventHandler((event) => {

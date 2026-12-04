@@ -2,9 +2,10 @@
   "name": "nuxt3template",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.34.5",
+  "packageManager": "pnpm@9.15.0",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0 <10.0.0"
   },
   "scripts": {
     "dev": "nuxt dev",
@@ -15,8 +16,10 @@
     "lint": "eslint . --ext .js,.ts,.vue",
     "lint:fix": "eslint . --ext .js,.ts,.vue --fix",
     "typecheck": "nuxt typecheck",
+    "analyze": "nuxt build --analyze",
     "test": "vitest run",
     "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
     "format": "prettier --write .",
     "postinstall": "nuxt prepare",
     "prepare": "husky",
@@ -24,19 +27,19 @@
   },
   "dependencies": {
     "@ant-design/icons-vue": "^7.0.1",
-    "@nuxtjs/i18n": "^8.3.1",
+    "@nuxtjs/i18n": "^8.3.3",
     "@pinia/nuxt": "^0.5.1",
     "ant-design-vue": "^4.2.6",
     "aos": "3.0.0-beta.6",
     "echarts": "^5.5.1",
     "mitt": "^3.0.1",
-    "nuxt": "^3.11.2",
+    "nuxt": "^3.14.15",
     "pinia": "^2.3.1",
     "swiper": "^11.1.4",
-    "vue": "^3.4.27",
+    "vue": "^3.5.13",
     "vue-echarts": "^7.0.3",
     "vue-i18n": "9.14.5",
-    "vue-router": "^4.3.2",
+    "vue-router": "^4.4.5",
     "zod": "^3.25.76"
   },
   "devDependencies": {
@@ -62,7 +65,7 @@
     "unplugin-vue-components": "^0.27.5",
     "vitest": "^2.1.9",
     "vue-eslint-parser": "^9.4.3",
-    "vue-tsc": "^2.2.12"
+    "vue-tsc": "^2.2.14"
   },
   "pnpm": {
     "overrides": {

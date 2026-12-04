@@ -35,7 +35,7 @@ export default defineNuxtConfig({
   ssr: true,
 
   devtools: {
-    enabled: false
+    enabled: true
   },
 
   telemetry: false,
@@ -165,6 +165,15 @@ export default defineNuxtConfig({
     },
     prerender: {
       routes: siteUrl ? ['/sitemap.xml', '/robots.txt'] : []
+    },
+    // 生产部署启用 gzip + brotli，减少静态资源体积
+    compressPublicAssets: true,
+    // 给静态资源加长期缓存，CDN 友好
+    routeRules: {
+      '/_nuxt/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+      '/build/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+      '/sitemap.xml': { headers: { 'cache-control': 'public, max-age=3600' } },
+      '/robots.txt': { headers: { 'cache-control': 'public, max-age=3600' } }
     }
   },
 

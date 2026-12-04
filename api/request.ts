@@ -59,6 +59,9 @@ export async function request<T>(url: string, options: RequestOptions = {}): Pro
     silent
   } = options
 
+  // 成功码可通过 NUXT_PUBLIC_API_SUCCESS_CODE 覆盖，默认 200
+  const successCode = config.public.apiSuccessCode ?? 200
+
   const headers: Record<string, string> = { ...(customHeaders || {}) }
 
   if (import.meta.server) {
@@ -70,7 +73,8 @@ export async function request<T>(url: string, options: RequestOptions = {}): Pro
   }
 
   const key = `${method}:${url}:${query ? JSON.stringify(query) : ''}`
-  const shouldDedupe = dedupe ?? method === 'GET'
+  // 服务端模块作用域是进程单例，去重 key 不含用户身份，并发相同请求会跨用户串数据，故 SSR 下关闭去重
+  const shouldDedupe = !import.meta.server && (dedupe ?? method === 'GET')
 
   if (shouldDedupe && pending.has(key)) {
     return pending.get(key) as Promise<T>
@@ -87,7 +91,7 @@ export async function request<T>(url: string, options: RequestOptions = {}): Pro
     .then((res) => {
       if (res && typeof res === 'object' && 'code' in (res as object)) {
         const payload = res as ApiResponse<T>
-        if (payload.code === 200) return payload.data
+        if (payload.code === successCode) return payload.data
         throw new ApiError(payload.message || '请求失败', payload.code)
       }
       return res as T
@@ -117,7 +121,12 @@ export async function request<T>(url: string, options: RequestOptions = {}): Pro
       if (shouldDedupe) pending.delete(key)
     })
 
-  if (shouldDedupe) pending.set(key, task)
+  if (shouldDedupe) {
+    pending.set(key, task)
+    // 安全兜底：60s 后强制清理，避免请求永不 resolve 导致 pending 泄漏
+    const timer = setTimeout(() => pending.delete(key), 60_000)
+    task.finally(() => clearTimeout(timer))
+  }
 
   return task
 }
@@ -145,5 +154,11 @@ export const http = {
     url: string,
     query?: Q,
     options: Omit<RequestOptions, 'method' | 'query' | 'body'> = {}
-  ): Promise<T> => request<T>(url, { ...options, method: 'DELETE', query })
+  ): Promise<T> => request<T>(url, { ...options, method: 'DELETE', query }),
+
+  patch: <T, B = unknown>(
+    url: string,
+    body?: B,
+    options: Omit<RequestOptions, 'method' | 'query' | 'body'> = {}
+  ): Promise<T> => request<T>(url, { ...options, method: 'PATCH', body })
 }

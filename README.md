@@ -20,7 +20,7 @@
 ## 环境要求
 
 - Node.js >= 20（推荐 20 LTS）
-- 包管理器：**pnpm 10**（已在 `package.json` 的 `packageManager` 字段锁定版本，可用 corepack 自动对齐；仓库使用 `pnpm-lock.yaml`，请勿混用 npm）
+- 包管理器：**pnpm 9**（已在 `package.json` 的 `packageManager` 字段锁定版本，可用 corepack 自动对齐；仓库使用 `pnpm-lock.yaml`，请勿混用 npm）
 
 ## 快速开始
 
@@ -316,6 +316,5 @@ pnpm generate
 
 ## 已知说明
 
-- Nuxt 3.11 使用的 Vue 为 3.4.x，部分依赖（`@nuxtjs/i18n`、`@pinia/nuxt`）会提示 Vue 3.5 的 peer 警告，不影响构建与运行。
 - 依赖版本已通过 `pnpm.overrides` 对齐 `vue-i18n` 与 `@intlify/*`，避免构建时导出缺失。
 - 开发服务器端口在 `nuxt.config.ts` 的 `devServer.port` 中配置（默认 8090）。
