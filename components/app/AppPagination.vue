@@ -1,17 +1,19 @@
 <template>
-  <div class="flex justify-end pt-4">
-    <a-pagination
-      v-model:current="currentPage"
-      v-model:page-size="currentSize"
-      :total="total"
-      :page-size-options="pageSizeOptions"
-      :show-total="(total: number) => `共 ${total} 条`"
-      show-size-changer
-      show-quick-jumper
-      @show-size-change="handleSizeChange"
-      @change="(value: number) => emit('change', value)"
-    />
-  </div>
+  <ClientOnly>
+    <div class="flex justify-end pt-4">
+      <a-pagination
+        v-model:current="currentPage"
+        v-model:page-size="currentSize"
+        :total="total"
+        :page-size-options="pageSizeOptions"
+        :show-total="(total: number) => `共 ${total} 条`"
+        show-size-changer
+        show-quick-jumper
+        @show-size-change="handleSizeChange"
+        @change="(value: number) => emit('change', value)"
+      />
+    </div>
+  </ClientOnly>
 </template>
 
 <script setup lang="ts">

@@ -31,8 +31,6 @@ const props = withDefaults(
   }
 )
 
-defineEmits<{ (e: 'click', event: MouseEvent): void }>()
-
 const variantClass = computed(
   () =>
     ({
@@ -40,7 +38,8 @@ const variantClass = computed(
       default:
         'bg-white dark:bg-gray-800 border border-solid border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:border-primary hover:text-primary',
       danger: 'bg-red-500 text-white hover:bg-red-600',
-      ghost: 'bg-transparent text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'
+      ghost:
+        'bg-transparent text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700'
     })[props.variant]
 )
 

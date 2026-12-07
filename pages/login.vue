@@ -43,7 +43,7 @@
 import UserOutlined from '@ant-design/icons-vue/es/icons/UserOutlined'
 import LockOutlined from '@ant-design/icons-vue/es/icons/LockOutlined'
 import type { FormInstance, Rule } from 'ant-design-vue/es/form'
-import message from 'ant-design-vue/lib/message'
+import message from 'ant-design-vue/es/message'
 
 definePageMeta({ layout: 'auth' })
 useSeo({ title: '登录', description: 'Nuxt3 Template 登录页示例', noindex: true })

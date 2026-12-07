@@ -1,33 +1,36 @@
-﻿import Components from 'unplugin-vue-components/vite'
+import Components from 'unplugin-vue-components/vite'
 // Ant Design Vue 组件映射到各自的模块入口，避免引入 es/index 导致 dev 预构建打包整个组件库
 const antdComponents: Record<string, { from: string; name?: string }> = {
-  AConfigProvider: { from: 'ant-design-vue/lib/config-provider' },
-  AButton: { from: 'ant-design-vue/lib/button' },
-  ACheckbox: { from: 'ant-design-vue/lib/checkbox' },
-  ADescriptions: { from: 'ant-design-vue/lib/descriptions' },
-  ADescriptionsItem: { from: 'ant-design-vue/lib/descriptions', name: 'DescriptionsItem' },
-  ADropdown: { from: 'ant-design-vue/lib/dropdown' },
-  AForm: { from: 'ant-design-vue/lib/form' },
-  AFormItem: { from: 'ant-design-vue/lib/form', name: 'FormItem' },
-  AInput: { from: 'ant-design-vue/lib/input' },
-  AInputPassword: { from: 'ant-design-vue/lib/input', name: 'InputPassword' },
-  AMenu: { from: 'ant-design-vue/lib/menu' },
-  AMenuItem: { from: 'ant-design-vue/lib/menu', name: 'MenuItem' },
-  AMenuDivider: { from: 'ant-design-vue/lib/menu', name: 'MenuDivider' },
-  AModal: { from: 'ant-design-vue/lib/modal' },
-  APagination: { from: 'ant-design-vue/lib/pagination' },
-  ARadio: { from: 'ant-design-vue/lib/radio' },
-  ARadioGroup: { from: 'ant-design-vue/lib/radio', name: 'RadioGroup' },
-  ASelect: { from: 'ant-design-vue/lib/select' },
-  ASelectOption: { from: 'ant-design-vue/lib/select', name: 'SelectOption' },
-  ATable: { from: 'ant-design-vue/lib/table' },
-  ATag: { from: 'ant-design-vue/lib/tag' }
+  AConfigProvider: { from: 'ant-design-vue/es/config-provider' },
+  AButton: { from: 'ant-design-vue/es/button' },
+  ACheckbox: { from: 'ant-design-vue/es/checkbox' },
+  ADescriptions: { from: 'ant-design-vue/es/descriptions' },
+  ADescriptionsItem: { from: 'ant-design-vue/es/descriptions', name: 'DescriptionsItem' },
+  ADropdown: { from: 'ant-design-vue/es/dropdown' },
+  AForm: { from: 'ant-design-vue/es/form' },
+  AFormItem: { from: 'ant-design-vue/es/form', name: 'FormItem' },
+  AInput: { from: 'ant-design-vue/es/input' },
+  AInputPassword: { from: 'ant-design-vue/es/input', name: 'InputPassword' },
+  AMenu: { from: 'ant-design-vue/es/menu' },
+  AMenuItem: { from: 'ant-design-vue/es/menu', name: 'MenuItem' },
+  AMenuDivider: { from: 'ant-design-vue/es/menu', name: 'MenuDivider' },
+  AModal: { from: 'ant-design-vue/es/modal' },
+  APagination: { from: 'ant-design-vue/es/pagination' },
+  ARadio: { from: 'ant-design-vue/es/radio' },
+  ARadioGroup: { from: 'ant-design-vue/es/radio', name: 'RadioGroup' },
+  ASelect: { from: 'ant-design-vue/es/select' },
+  ASelectOption: { from: 'ant-design-vue/es/select', name: 'SelectOption' },
+  ATable: { from: 'ant-design-vue/es/table' },
+  ATag: { from: 'ant-design-vue/es/tag' }
 }
 
 const antdModules = [...new Set(Object.values(antdComponents).map((item) => item.from))]
 
 // 站点地址：sitemap / robots 需要绝对地址，且静态生成时需在构建期确定
 const siteUrl = (process.env.NUXT_PUBLIC_SITE_URL || '').replace(/\/+$/, '')
+
+// 应用名称：支持通过 .env 的 NUXT_PUBLIC_APP_NAME 覆盖
+const appName = process.env.NUXT_PUBLIC_APP_NAME || 'Nuxt3 Template'
 
 export default defineNuxtConfig({
   // 启用 SSR，服务端渲染 + Nitro 接口（mock 数据）均可使用
@@ -42,8 +45,8 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      title: 'Nuxt3 Template',
-      titleTemplate: '%s | Nuxt3 Template',
+      title: appName,
+      titleTemplate: `%s | ${appName}`,
       htmlAttrs: {
         lang: 'zh-CN'
       },
@@ -89,10 +92,10 @@ export default defineNuxtConfig({
       // 显式预构建体积较大的依赖，避免 dev 启动时边发现边打包
       include: [
         ...antdModules,
-        'ant-design-vue/lib/theme',
-        'ant-design-vue/lib/locale/zh_CN',
-        'ant-design-vue/lib/message',
-        'ant-design-vue/lib/modal',
+        'ant-design-vue/es/theme',
+        'ant-design-vue/es/locale/zh_CN',
+        'ant-design-vue/es/message',
+        'ant-design-vue/es/modal',
         '@ant-design/icons-vue/es/icons/UserOutlined',
         '@ant-design/icons-vue/es/icons/LockOutlined',
         '@ant-design/icons-vue/es/icons/PlusOutlined',
@@ -125,10 +128,20 @@ export default defineNuxtConfig({
 
   // 运行时配置，通过 .env 覆盖：NUXT_PUBLIC_API_BASE / NUXT_PUBLIC_SITE_URL
   runtimeConfig: {
+    // 演示登录账号（仅服务端可见，不要加 public）
+    // 开发环境未配置时回退为 admin / 123456，生产环境必须通过环境变量显式配置
+    mockAuthUser: '',
+    mockAuthPassword: '',
+    // 会话 token 的 HMAC 签名密钥，生产环境必须配置（NUXT_SESSION_SECRET）
+    sessionSecret: '',
     public: {
-      appName: 'Nuxt3 Template',
+      appName,
       apiBase: '',
       apiSuccessCode: 200,
+      // 响应包装字段名，适配 { code, message, data } 之外的约定（如 msg / timestamp）
+      apiCodeField: process.env.NUXT_PUBLIC_API_CODE_FIELD || 'code',
+      apiMessageField: process.env.NUXT_PUBLIC_API_MESSAGE_FIELD || 'message',
+      apiDataField: process.env.NUXT_PUBLIC_API_DATA_FIELD || 'data',
       // 站点绝对地址，用于 canonical / sitemap / robots；部署时通过 NUXT_PUBLIC_SITE_URL 覆盖
       siteUrl: '',
       // 默认社交分享图，页面可用 useSeo({ image }) 覆盖
@@ -162,7 +175,7 @@ export default defineNuxtConfig({
   nitro: {
     // ant-design-vue 以无扩展名子路径引用图标，图标包与其 babel 运行时辅助需内联打包
     externals: {
-      inline: ['@ant-design/icons-vue', '@ant-design/icons-svg', '@babel/runtime']
+      inline: ['@ant-design/icons-vue', '@ant-design/icons-svg', '@babel/runtime', 'lodash-es']
     },
     prerender: {
       routes: siteUrl ? ['/sitemap.xml', '/robots.txt'] : []
@@ -192,5 +205,7 @@ export default defineNuxtConfig({
   devServer: {
     host: '0.0.0.0',
     port: 8090
-  }
+  },
+
+  compatibilityDate: '2026-12-07'
 })

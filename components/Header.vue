@@ -6,7 +6,7 @@
       <div class="flex items-center gap-6">
         <NuxtLink to="/" class="flex items-center gap-2 text-lg font-bold">
           <span class="flex-center h-8 w-8 rounded-lg bg-primary text-white">N</span>
-          <span class="hidden sm:inline">Nuxt3 Template</span>
+          <span class="hidden sm:inline">{{ appName }}</span>
         </NuxtLink>
         <nav class="flex items-center gap-1 text-sm">
           <NuxtLink
@@ -43,10 +43,14 @@
 <script setup lang="ts">
 const { t } = useI18n()
 const { isLoggedIn, user } = useAuth()
+const {
+  public: { appName }
+} = useRuntimeConfig()
 
 const navs = [
   { to: '/', label: 'nav.home' },
   { to: '/users', label: 'nav.users' },
-  { to: '/components', label: 'nav.components' }
+  { to: '/components', label: 'nav.components' },
+  { to: '/source', label: 'nav.source' }
 ]
 </script>

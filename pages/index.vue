@@ -14,7 +14,7 @@
           class="inline-block rounded-full bg-white/20 px-4 py-1 text-xs font-medium backdrop-blur"
           >v3 · 开箱即用</span
         >
-        <h1 class="text-3xl font-bold leading-tight sm:text-4xl md:text-5xl">Nuxt3 Template</h1>
+        <h1 class="text-3xl font-bold leading-tight sm:text-4xl md:text-5xl">{{ appName }}</h1>
         <p class="max-w-2xl text-base opacity-90 sm:text-lg">
           SSR + TypeScript + Ant Design Vue + UnoCSS + Pinia + i18n ——
           一套经过生产实践验证的中后台初始化模板
@@ -124,6 +124,10 @@
 </template>
 
 <script setup lang="ts">
+const {
+  public: { appName }
+} = useRuntimeConfig()
+
 useSeo({
   title: '首页',
   description:

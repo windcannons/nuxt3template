@@ -131,8 +131,8 @@
 <script setup lang="ts">
 import PlusOutlined from '@ant-design/icons-vue/es/icons/PlusOutlined'
 import type { FormInstance, Rule } from 'ant-design-vue/es/form'
-import message from 'ant-design-vue/lib/message'
-import Modal from 'ant-design-vue/lib/modal'
+import message from 'ant-design-vue/es/message'
+import Modal from 'ant-design-vue/es/modal'
 import type { UserItem } from '~/api/modules/user'
 import { createUser, deleteUser, getUserList, updateUser } from '~/api/modules/user'
 import type { CreateUserPayload, RoleValue, UpdateUserPayload } from '~/shared/schema'

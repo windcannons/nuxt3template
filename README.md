@@ -49,13 +49,18 @@ pnpm generate
 
 ## 环境变量
 
-| 变量                   | 说明                                                              | 默认值              |
-| ---------------------- | ----------------------------------------------------------------- | ------------------- |
-| `NUXT_PUBLIC_API_BASE` | 接口基础地址，留空表示同源（走 Nitro Mock 接口）                  | 空                  |
-| `NUXT_PUBLIC_API_SUCCESS_CODE` | 接口响应的成功 code，请求层据此解包 `{ code, message, data }` | `200`               |
-| `NUXT_PUBLIC_APP_NAME` | 应用名称，用于页面标题                                            | `Nuxt3 Template`    |
-| `NUXT_PUBLIC_SITE_URL` | 站点绝对地址，用于 canonical / sitemap / robots，部署时填真实域名 | 空（回退请求 host） |
-| `NUXT_PUBLIC_OG_IMAGE` | 默认社交分享图                                                    | `/og-image.png`     |
+| 变量                                                                                          | 说明                                                              | 默认值                         |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------ |
+| `NUXT_PUBLIC_API_BASE`                                                                        | 接口基础地址，留空表示同源（走 Nitro Mock 接口）                  | 空                             |
+| `NUXT_PUBLIC_API_SUCCESS_CODE`                                                                | 接口响应的成功 code，请求层据此解包 `{ code, message, data }`     | `200`                          |
+| `NUXT_PUBLIC_API_CODE_FIELD` / `NUXT_PUBLIC_API_MESSAGE_FIELD` / `NUXT_PUBLIC_API_DATA_FIELD` | 响应包装字段名，适配 `{ code, msg, data }` 等约定                 | `code` / `message` / `data`    |
+| `NUXT_PUBLIC_APP_NAME`                                                                        | 应用名称，用于页面标题                                            | `Nuxt3 Template`               |
+| `NUXT_PUBLIC_SITE_URL`                                                                        | 站点绝对地址，用于 canonical / sitemap / robots，部署时填真实域名 | 空（回退请求 host）            |
+| `NUXT_PUBLIC_OG_IMAGE`                                                                        | 默认社交分享图                                                    | `/og-image.png`                |
+| `NUXT_MOCK_AUTH_USER` / `NUXT_MOCK_AUTH_PASSWORD`                                             | Mock 登录账号（仅服务端可见），生产环境必须显式配置               | 仅 dev 回退 `admin` / `123456` |
+| `NUXT_SESSION_SECRET`                                                                         | 会话 token 的 HMAC 签名密钥，生产环境必须配置                     | 空（生产未配置则无法登录）     |
+
+> 服务端变量不要加 `NUXT_PUBLIC_` 前缀，否则会被打包进客户端。
 
 变量通过 `nuxt.config.ts` 的 `runtimeConfig` 读取，代码中统一使用：
 
@@ -188,8 +193,9 @@ await login({ username: 'admin', password: '123456' })
 hasPermission('user:edit')
 ```
 
-- token 存于 Cookie（SSR 可读，供路由守卫使用）
+- token 存于 Cookie（SSR 可读，供路由守卫使用），使用 `NUXT_SESSION_SECRET` 做 HMAC 签名，伪造的 Cookie 无法通过服务端鉴权
 - 用户资料存于 Pinia `stores/user.ts`
+- Mock 登录账号在开发环境缺省为 `admin` / `123456`；生产环境必须配置 `NUXT_MOCK_AUTH_USER`、`NUXT_MOCK_AUTH_PASSWORD`、`NUXT_SESSION_SECRET`，未配置时登录接口返回 501
 - Mock 登录的 Cookie 未设置 `httpOnly`，仅为演示；生产环境建议改为 `httpOnly` + 服务端 Session（或由后端下发 token）
 
 ### useTheme / useSeo

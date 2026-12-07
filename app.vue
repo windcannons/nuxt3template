@@ -10,8 +10,8 @@
 </template>
 
 <script setup lang="ts">
-import zhCN from 'ant-design-vue/lib/locale/zh_CN'
-import theme from 'ant-design-vue/lib/theme'
+import zhCN from 'ant-design-vue/es/locale/zh_CN'
+import theme from 'ant-design-vue/es/theme'
 
 const { initTheme, isDark } = useTheme()
 

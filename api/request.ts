@@ -26,6 +26,8 @@ export interface RequestOptions {
   dedupe?: boolean
   /** 是否静默请求（不弹出全局错误提示），默认 false */
   silent?: boolean
+  /** 响应类型，文件下载使用 'blob' */
+  responseType?: 'json' | 'text' | 'blob' | 'arrayBuffer'
 }
 
 const pending = new Map<string, Promise<unknown>>()
@@ -35,7 +37,7 @@ const pending = new Map<string, Promise<unknown>>()
  */
 async function notifyError(error: ApiError, silent?: boolean) {
   if (!import.meta.client || silent || error.code === 401) return
-  const { default: message } = await import('ant-design-vue/lib/message')
+  const { default: message } = await import('ant-design-vue/es/message')
   message.error(error.message || '请求失败')
 }
 
@@ -56,11 +58,15 @@ export async function request<T>(url: string, options: RequestOptions = {}): Pro
     headers: customHeaders,
     timeout = 15000,
     dedupe,
-    silent
+    silent,
+    responseType
   } = options
 
-  // 成功码可通过 NUXT_PUBLIC_API_SUCCESS_CODE 覆盖，默认 200
+  // 成功码与包装字段均可通过 .env 覆盖，默认 { code, message, data }
   const successCode = config.public.apiSuccessCode ?? 200
+  const codeField = config.public.apiCodeField || 'code'
+  const messageField = config.public.apiMessageField || 'message'
+  const dataField = config.public.apiDataField || 'data'
 
   const headers: Record<string, string> = { ...(customHeaders || {}) }
 
@@ -86,13 +92,15 @@ export async function request<T>(url: string, options: RequestOptions = {}): Pro
     query,
     body,
     headers,
-    timeout
+    timeout,
+    responseType
   })
     .then((res) => {
-      if (res && typeof res === 'object' && 'code' in (res as object)) {
-        const payload = res as ApiResponse<T>
-        if (payload.code === successCode) return payload.data
-        throw new ApiError(payload.message || '请求失败', payload.code)
+      if (res && typeof res === 'object' && codeField in (res as object)) {
+        const payload = res as unknown as Record<string, unknown>
+        const code = payload[codeField] as number
+        if (code === successCode) return payload[dataField] as T
+        throw new ApiError((payload[messageField] as string) || '请求失败', code)
       }
       return res as T
     })
