@@ -26,6 +26,8 @@ export interface RequestOptions {
   dedupe?: boolean
   /** 是否静默请求（不弹出全局错误提示），默认 false */
   silent?: boolean
+  /** 客户端收到 401 时是否自动跳转登录页，路由守卫校验会话时关闭 */
+  redirectOnUnauthorized?: boolean
   /** 响应类型，文件下载使用 'blob' */
   responseType?: 'json' | 'text' | 'blob' | 'arrayBuffer'
 }
@@ -59,6 +61,7 @@ export async function request<T>(url: string, options: RequestOptions = {}): Pro
     timeout = 15000,
     dedupe,
     silent,
+    redirectOnUnauthorized = true,
     responseType
   } = options
 
@@ -90,7 +93,7 @@ export async function request<T>(url: string, options: RequestOptions = {}): Pro
     baseURL: config.public.apiBase || undefined,
     method,
     query,
-    body,
+    body: body as Record<string, unknown> | BodyInit | null | undefined,
     headers,
     timeout,
     responseType
@@ -108,20 +111,28 @@ export async function request<T>(url: string, options: RequestOptions = {}): Pro
       let apiError: ApiError
       if (error instanceof ApiError) {
         apiError = error
-        if (error.code === 401) {
-          const token = useCookie<string | null>('token')
-          token.value = null
-          if (import.meta.client) await navigateTo('/login')
-        }
       } else if (error instanceof Error) {
-        const anyErr = error as Error & { data?: { message?: string }; statusCode?: number }
+        const fetchError = error as Error & {
+          data?: { message?: string }
+          status?: number
+          statusCode?: number
+          response?: { status?: number }
+        }
         apiError = new ApiError(
-          anyErr.data?.message || anyErr.message || '网络异常',
-          anyErr.statusCode || -1
+          fetchError.data?.message || fetchError.message || '网络异常',
+          fetchError.statusCode || fetchError.status || fetchError.response?.status || -1
         )
       } else {
         apiError = new ApiError('网络异常', -1)
       }
+
+      // 业务码和 HTTP 状态码都可能表示登录失效，统一清理并跳转
+      if (apiError.code === 401) {
+        const token = useCookie<string | null>('token')
+        token.value = null
+        if (redirectOnUnauthorized && import.meta.client) await navigateTo('/login')
+      }
+
       await notifyError(apiError, silent)
       throw apiError
     })
@@ -133,7 +144,9 @@ export async function request<T>(url: string, options: RequestOptions = {}): Pro
     pending.set(key, task)
     // 安全兜底：60s 后强制清理，避免请求永不 resolve 导致 pending 泄漏
     const timer = setTimeout(() => pending.delete(key), 60_000)
-    task.finally(() => clearTimeout(timer))
+    const clearTimer = () => clearTimeout(timer)
+    // finally 会创建一个新的 rejected Promise，使用双向 then 避免失败请求产生未处理拒绝
+    task.then(clearTimer, clearTimer)
   }
 
   return task

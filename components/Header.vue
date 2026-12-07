@@ -50,7 +50,6 @@ const {
 const navs = [
   { to: '/', label: 'nav.home' },
   { to: '/users', label: 'nav.users' },
-  { to: '/components', label: 'nav.components' },
-  { to: '/source', label: 'nav.source' }
+  { to: '/components', label: 'nav.components' }
 ]
 </script>
